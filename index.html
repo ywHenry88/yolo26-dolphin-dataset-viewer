@@ -36,7 +36,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 data-i18n="appTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">YOLO26 Chinese White Dolphin Dataset</h1>
-            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v2.1</span>
+            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v2.2</span>
             <span id="statusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
               <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
               <span id="statusText">Not Connected</span>
@@ -447,11 +447,11 @@
   </div>
 
 <script>
-const VIEWER_VERSION = 'v2.1';
+const VIEWER_VERSION = 'v2.2';
 const DEFAULT_CLIENT_ID = '665069228764-ni5pq18dbqa1fqc84m66h9ou203qdpc1.apps.googleusercontent.com';
 const DEFAULT_FOLDER_ID = '1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu';
-const REVIEW_QUEUE_FILE_ID = '1UST6LpLD3mXGmU-BWcBUY66Chmwvud1n';
-const RECHECK_CONTROL_FILE_ID = '1Nd_3QtTlIiquK7Su3uDgJDPABIID1eHl';
+let REVIEW_QUEUE_FILE_ID = '1VaIzX_vsQ9lwlOSFfZ4LrCyYrf7kD3d6';
+let RECHECK_CONTROL_FILE_ID = '1xS4pX4qx0_4hcLkRE-jOeO_dan_UhND6';
 const APPROVALS_FILENAME = 'review_approvals.json';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
@@ -759,7 +759,7 @@ function applyLang() {
   renderRecheckUI();
   if (STATUS) {
     const running = STATUS.status === 'running';
-    $('statusText').textContent = running ? `${t('runningBatch')}${STATUS.active_batch}` : `${t('idleBatch')}${STATUS.active_batch} ${t('readyWord')}`;
+    $('statusText').textContent = running ? `${t('runningBatch')}${STATUS.active_batch ?? STATUS.last_batch?.num ?? STATUS.current_batch ?? ''}` : `${t('idleBatch')}${STATUS.active_batch ?? STATUS.last_batch?.num ?? STATUS.current_batch ?? ''} ${t('readyWord')}`;
   } else {
     $('statusText').textContent = t('notConnected');
   }
@@ -895,6 +895,8 @@ async function downloadJsonFile(fileId) {
 async function syncQueueFromDrive() {
   if (!canCallDrive()) return;
   try {
+    const latest = await findLatestFile(CFG.folderId, 'bb_review_queue.md');
+    if (latest && latest.id) REVIEW_QUEUE_FILE_ID = latest.id;
     const r = await driveFetch(`${DRIVE_API}/files/${REVIEW_QUEUE_FILE_ID}?alt=media`);
     const md = await r.text();
     const lines = md.split(/\r?\n/);
@@ -910,11 +912,10 @@ async function syncQueueFromDrive() {
         if (ym) cur.yolo = ym[1];
       }
     }
-    if (parsed.length || md.includes('Pending Items:** 0')) {
-      const merged = new Map();
-      parsed.forEach(x => merged.set(x.batch + '|' + x.file, x));
-      QUEUE.forEach(x => merged.set(x.batch + '|' + x.file, x));
-      QUEUE = Array.from(merged.values());
+    // Treat Google Drive bb_review_queue.md as source of truth so resolved items clear immediately
+    if (parsed.length || md.includes('Pending Items:** 0') || md.includes('- [x]')) {
+      QUEUE = parsed;
+      localStorage.setItem('yolo26_queue_v1', JSON.stringify(QUEUE));
       updateQBadge();
       if (DS) { updateGlobalKPIs(); renderLedger(); renderGrid(); }
     }
@@ -989,7 +990,7 @@ async function syncStatus() {
     STATUS = s;
     const running = s.status === 'running';
     $('statusDot').className = 'w-2 h-2 rounded-full ' + (running ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500');
-    $('statusText').textContent = running ? `${t('runningBatch')}${s.active_batch}` : `${t('idleBatch')}${s.active_batch} ${t('readyWord')}`;
+    $('statusText').textContent = running ? `${t('runningBatch')}${s.active_batch ?? s.last_batch?.num ?? s.current_batch ?? ''}` : `${t('idleBatch')}${s.active_batch ?? s.last_batch?.num ?? s.current_batch ?? ''} ${t('readyWord')}`;
     $('kStage').textContent = s.active_stage || 'Idle';
     if (DS && s.last_batch && s.last_batch.num > prevBatch && prevBatch > 0) syncDataset();
   } catch (e) {
@@ -1036,6 +1037,8 @@ function renderRecheckUI() {
 async function syncRecheckControl() {
   if (!canCallDrive()) return;
   try {
+    const latest = await findLatestFile(CFG.folderId, 'recheck_control.json');
+    if (latest && latest.id) RECHECK_CONTROL_FILE_ID = latest.id;
     const data = await downloadJsonFile(RECHECK_CONTROL_FILE_ID);
     if (data && typeof data === 'object') {
       RECHECK_CTRL = { ...RECHECK_CTRL, ...data };
