@@ -3,44 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YOLO26 Chinese White Dolphin Dataset — Direct Google Drive Viewer</title>
+  <title>YOLO26 Chinese White Dolphin Dataset — BBox Approval Studio v2.0</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
     .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
     .card-hover { transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease; }
-    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14); border-color: #0284c7; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14); }
     .draw-cursor { cursor: crosshair !important; }
+    .pan-cursor { cursor: grab; }
+    .pan-cursor:active { cursor: grabbing; }
+    .kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); }
+    .enhance-on { filter: contrast(1.28) brightness(1.06) saturate(1.15); }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-  <!-- Sticky Header -->
+  <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+        <button onclick="switchTab('ov')" title="Home / Overview" class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0 hover:opacity-90 transition">
           SC
-        </div>
+        </button>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">YOLO26 Chinese White Dolphin Dataset</h1>
-            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
+            <h1 data-i18n="appTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">YOLO26 Chinese White Dolphin Dataset</h1>
+            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v2.0</span>
+            <span id="statusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
               <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
               <span id="statusText">Not Connected</span>
             </span>
           </div>
-          <p id="subTitle" class="text-[11px] text-slate-500 truncate">Direct Google Drive API v3 · Full-Size 1920×1080 Images · Zero Apps Script</p>
+          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v2.0 · Direct Google Drive API v3 · Full-Size 1920×1080 Approval Studio</p>
         </div>
       </div>
 
       <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-semibold">
-        <button id="tabOv" onclick="switchTab('ov')" class="px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs">Overview &amp; Ledger</button>
-        <button id="tabEx" onclick="switchTab('ex')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Image &amp; BBox Explorer (<span id="navCnt">0</span>)</button>
+        <button id="tabOv" data-i18n="tabOv" onclick="switchTab('ov')" class="px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs">Overview &amp; Ledger</button>
+        <button id="tabEx" onclick="switchTab('ex')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900"><span data-i18n="tabEx">BBox Approval Explorer</span> (<span id="navCnt">0</span>)</button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0 text-xs">
@@ -48,186 +56,321 @@
           <span>Sign in with Google</span>
         </button>
         <button id="btnSync" onclick="syncAll(true)" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition">
-          <span>Sync Live</span>
+          <span data-i18n="syncLive">Sync Live</span>
         </button>
         <button onclick="openModal('queueModal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-          <span>Queue</span>
+          <span data-i18n="queue">Queue</span>
           <span id="qBadge" class="px-1.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">0</span>
         </button>
+        <button id="btnLang" onclick="toggleLang()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">繁體中文</button>
         <button onclick="openModal('authModal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
-          <span>Drive Setup</span>
+          <span data-i18n="driveSetup">Drive Setup</span>
         </button>
       </div>
     </div>
+    <!-- Mobile Tabs -->
+    <div class="md:hidden px-4 pb-2.5 flex gap-2 text-xs font-semibold">
+      <button id="tabOvM" data-i18n="tabOv" onclick="switchTab('ov')" class="flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">Overview &amp; Ledger</button>
+      <button id="tabExM" onclick="switchTab('ex')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"><span data-i18n="tabEx">BBox Approval Explorer</span></button>
+    </div>
   </header>
 
-  <!-- Connection Banner -->
-  <div id="connectBanner" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-4">
+  <!-- CONNECTION BANNER -->
+  <div id="connectBanner" class="max-w-[1640px] w-full mx-auto px-4 sm:px-6 pt-4">
     <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-950">
       <div class="space-y-1 max-w-3xl">
-        <div class="font-bold text-sm text-sky-900">Direct Google Drive Connection (No Apps Script Required)</div>
-        <p id="bannerMsg" class="text-sky-800">Connect directly to your Google Drive folder (<code class="mono">YOLO26_Dolphin_Dataset</code>) using Google Drive API v3 to view realtime batch status, full-size <code class="mono">1920×1080</code> original JPEGs, and save <code class="mono">bb_review_queue.md</code> directly from GitHub Pages.</p>
+        <div data-i18n="bannerTitle" class="font-bold text-sm text-sky-900">Direct Google Drive Connection (No Apps Script Required)</div>
+        <p id="bannerMsg" data-i18n="bannerDesc" class="text-sky-800">Sign in to connect directly to YOLO26_Dolphin_Dataset via Google Drive API v3 for realtime batch status, native 1920×1080 photos, and synced review approvals.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="handleSignInClick()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-xs">Sign in with Google</button>
-        <button onclick="openModal('authModal')" class="px-3 py-2 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 text-sky-900 font-semibold">Settings</button>
+        <button data-i18n="signIn" onclick="handleSignInClick()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-xs">Sign in with Google</button>
+        <button data-i18n="settings" onclick="openModal('authModal')" class="px-3 py-2 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 text-sky-900 font-semibold">Settings</button>
       </div>
     </div>
   </div>
 
   <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-5">
 
     <!-- TAB 1: MASTER OVERVIEW -->
     <section id="secOv" class="space-y-5">
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Images</p>
+          <p data-i18n="kpiTotal" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Images</p>
           <p id="kTotal" class="text-2xl font-bold text-slate-900 mt-1">—</p>
-          <p class="text-[11px] text-slate-500 mt-1">1920×1080 Full HD</p>
+          <p data-i18n="kpiTotalSub" class="text-[11px] text-slate-500 mt-1">1920×1080 Full HD</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Positive Dolphins</p>
+          <p data-i18n="kpiPos" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Positive Dolphins</p>
           <p id="kPos" class="text-2xl font-bold text-emerald-700 mt-1">—</p>
-          <p class="text-[11px] text-slate-500 mt-1">70.0% of dataset</p>
+          <p data-i18n="kpiPosSub" class="text-[11px] text-slate-500 mt-1">70.0% of dataset</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-600">Tight BBoxes</p>
+          <p data-i18n="kpiBox" class="text-[11px] font-semibold uppercase tracking-wider text-sky-600">Tight BBoxes</p>
           <p id="kBox" class="text-2xl font-bold text-sky-700 mt-1">—</p>
-          <p class="text-[11px] text-slate-500 mt-1">Neon LLM verified</p>
+          <p data-i18n="kpiBoxSub" class="text-[11px] text-slate-500 mt-1">Neon LLM verified</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Marine BGs</p>
+          <p data-i18n="kpiBg" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Marine BGs</p>
           <p id="kBg" class="text-2xl font-bold text-slate-800 mt-1">—</p>
-          <p class="text-[11px] text-slate-500 mt-1">30.0% hard-negative</p>
+          <p data-i18n="kpiBgSub" class="text-[11px] text-slate-500 mt-1">30.0% hard-negative</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Completed Batches</p>
-          <p id="kBat" class="text-2xl font-bold text-indigo-700 mt-1">—</p>
-          <p id="kUpd" class="text-[11px] text-slate-500 mt-1 truncate">—</p>
+          <p data-i18n="kpiReviewed" class="text-[11px] font-semibold uppercase tracking-wider text-teal-600">QA Review Progress</p>
+          <p id="kRev" class="text-2xl font-bold text-teal-700 mt-1">0</p>
+          <p id="kRevSub" class="text-[11px] text-slate-500 mt-1">0 Approved · 0 Flagged</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-600">Live Pipeline Stage</p>
-          <p id="kStage" class="text-xs font-semibold text-slate-800 mt-1 line-clamp-3">—</p>
+          <p data-i18n="kpiStage" class="text-[11px] font-semibold uppercase tracking-wider text-amber-600">Live Pipeline Stage</p>
+          <p id="kStage" class="text-xs font-semibold text-slate-800 mt-1 line-clamp-2">—</p>
+          <p id="kUpd" class="text-[10px] text-slate-400 mt-1 truncate">—</p>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Batch Ledger (Realtime Direct from Google Drive)</h2>
-            <p class="text-[11px] text-slate-500">Auto-refreshes every 30 seconds whenever a new 2-hour batch finishes</p>
+            <h2 data-i18n="ledgerTitle" class="text-sm font-bold text-slate-900">Batch Ledger (Realtime Direct from Google Drive)</h2>
+            <p data-i18n="ledgerSub" class="text-[11px] text-slate-500">Auto-refreshes every 30 seconds whenever a new 2-hour batch finishes</p>
           </div>
-          <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu" class="text-xs font-semibold text-sky-600 hover:underline">Open Root GDrive Folder ↗</a>
+          <div class="flex items-center gap-3">
+            <button onclick="startReviewPending()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs">
+              <span data-i18n="startReviewBtn">Start Reviewing Pending Frames →</span>
+            </button>
+            <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu" class="text-xs font-semibold text-sky-600 hover:underline"><span data-i18n="openRoot">Open Root GDrive Folder</span> ↗</a>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
               <tr>
-                <th class="px-3.5 py-2.5">Batch</th>
-                <th class="px-3.5 py-2.5">Completed (HKT)</th>
-                <th class="px-3.5 py-2.5 text-right">Images</th>
-                <th class="px-3.5 py-2.5 text-right">Pos / BBoxes</th>
-                <th class="px-3.5 py-2.5 text-right">BG</th>
-                <th class="px-3.5 py-2.5">Runtime</th>
-                <th class="px-3.5 py-2.5">Google Drive Direct Links</th>
-                <th class="px-3.5 py-2.5">Explore</th>
+                <th data-i18n="thBatch" class="px-3.5 py-2.5">Batch</th>
+                <th data-i18n="thCompleted" class="px-3.5 py-2.5">Completed (HKT)</th>
+                <th data-i18n="thImages" class="px-3.5 py-2.5 text-right">Images</th>
+                <th data-i18n="thPos" class="px-3.5 py-2.5 text-right">Pos / BBoxes</th>
+                <th data-i18n="thBg" class="px-3.5 py-2.5 text-right">BG</th>
+                <th data-i18n="thReview" class="px-3.5 py-2.5">Review Progress</th>
+                <th data-i18n="thLinks" class="px-3.5 py-2.5">Google Drive Direct Links</th>
+                <th data-i18n="thExplore" class="px-3.5 py-2.5">Explore</th>
               </tr>
             </thead>
             <tbody id="ledgerBody" class="divide-y divide-slate-100">
-              <tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Connect Google Drive above to load live dataset batches.</td></tr>
+              <tr><td colspan="8" class="px-4 py-8 text-center text-slate-400"><span data-i18n="emptyLedger">Connect Google Drive above to load live dataset batches.</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: IMAGE & BBOX EXPLORER -->
+    <!-- TAB 2: BBOX APPROVAL EXPLORER -->
     <section id="secEx" class="hidden space-y-3.5">
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2.5 text-xs">
-        <select id="fBatch" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-          <option value="all">All Batches</option>
-        </select>
-        <select id="fClass" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-          <option value="all">All Frames</option>
-          <option value="pos">Positive Dolphins</option>
-          <option value="bg">Hard-Negative Backgrounds</option>
-          <option value="multi">Multi-Dolphin Pods</option>
-          <option value="flagged">Flagged in Queue</option>
-        </select>
-        <input id="fSearch" oninput="applyFilter()" placeholder="Search filename (e.g. c17_f0594)…" class="px-2.5 py-1.5 rounded-lg border border-slate-200 w-60" />
-        <label class="inline-flex items-center gap-1.5 ml-1">
-          <input id="tBoxes" type="checkbox" checked onchange="renderGrid()" />
-          <span>Show BBoxes</span>
-        </label>
-        <div class="ml-auto flex items-center gap-2">
-          <span id="gridInfo" class="text-slate-500">0 frames</span>
-          <button onclick="pageNav(-1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Prev</button>
-          <span id="pageLbl" class="mono">1/1</span>
-          <button onclick="pageNav(1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Next</button>
+      <!-- Review Progress Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-3 flex-1 min-w-[260px]">
+          <button onclick="switchTab('ov')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0">
+            ← <span data-i18n="backMain">Main</span>
+          </button>
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1">
+              <span id="progTitle" class="font-semibold text-slate-700">Review Progress</span>
+              <span id="progStats" class="mono text-[11px] text-slate-500">0 / 0</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
+              <div id="progBarApp" class="bg-emerald-500 h-full transition-all duration-300" style="width:0%"></div>
+              <div id="progBarFlg" class="bg-rose-500 h-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="driveSyncState" class="text-[11px] text-slate-500 mono"></span>
+          <button onclick="openNextUnreviewed()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs">
+            <span data-i18n="reviewNextUnrev">Review Next Unreviewed →</span>
+          </button>
         </div>
       </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2.5 text-xs">
+        <select id="fBatch" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
+          <option value="all">All Batches</option>
+        </select>
+        <select id="fClass" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
+          <option data-i18n="optAllFrames" value="all">All Frames</option>
+          <option data-i18n="optPos" value="pos">Positive Dolphins</option>
+          <option data-i18n="optBg" value="bg">Hard-Negative Backgrounds</option>
+          <option data-i18n="optMulti" value="multi">Multi-Dolphin Pods</option>
+        </select>
+        <select id="fReview" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
+          <option data-i18n="revAll" value="all">All Review Statuses</option>
+          <option data-i18n="revPending" value="pending">Unreviewed Only (Pending)</option>
+          <option data-i18n="revApproved" value="approved">Approved ✓</option>
+          <option data-i18n="revFlagged" value="flagged">Flagged in Queue ⚑</option>
+        </select>
+        <input id="fSearch" oninput="applyFilter()" data-i18n-ph="searchPh" placeholder="Search filename (e.g. c17_f0594)…" class="px-2.5 py-1.5 rounded-lg border border-slate-200 w-52" />
+        <label class="inline-flex items-center gap-1.5 ml-1 cursor-pointer select-none">
+          <input id="tBoxes" type="checkbox" checked onchange="renderGrid()" class="rounded text-sky-600" />
+          <span data-i18n="showBoxes">Show BBoxes</span>
+        </label>
+        <div class="ml-auto flex items-center gap-2">
+          <span id="gridInfo" class="text-slate-500 font-medium">0 frames</span>
+          <button data-i18n="prev" onclick="pageNav(-1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Prev</button>
+          <span id="pageLbl" class="mono font-semibold">1/1</span>
+          <button data-i18n="next" onclick="pageNav(1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Next</button>
+        </div>
+      </div>
+
       <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
     </section>
   </main>
 
-  <!-- FULL-SIZE 1920x1080 DIRECT GDRIVE LIGHTBOX -->
-  <div id="lb" class="hidden fixed inset-0 z-50 bg-slate-950/95 text-white flex flex-col">
-    <div class="h-12 px-4 border-b border-slate-800 flex items-center justify-between gap-2 text-xs">
+  <!-- MATURE BOUNDING BOX APPROVAL STUDIO (LIGHTBOX) -->
+  <div id="lb" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col">
+    <!-- Top Studio Header -->
+    <div class="h-13 py-2 px-4 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 text-xs shrink-0">
       <div class="flex items-center gap-2 min-w-0">
-        <span id="lbBatch" class="px-2 py-0.5 rounded bg-sky-600 font-semibold"></span>
+        <button onclick="closeLb()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700 shrink-0">
+          ← <span data-i18n="backToGrid">Back to Explorer</span>
+        </button>
+        <button onclick="backToMainFromLb()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-slate-300 font-medium border border-slate-700/70 shrink-0">
+          ⌂ <span data-i18n="backMain">Main</span>
+        </button>
+        <span class="text-slate-600">|</span>
+        <span id="lbBatch" class="px-2 py-0.5 rounded bg-sky-600/90 font-semibold mono shrink-0"></span>
         <span id="lbFile" class="mono font-semibold truncate"></span>
-        <span id="lbRes" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 mono">Loading 1920×1080 directly from GDrive…</span>
+        <span id="lbPosCounter" class="text-slate-400 mono shrink-0"></span>
+        <span id="lbReviewPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"></span>
       </div>
+
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="lbStep(-1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">← Prev</button>
-        <button onclick="lbStep(1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">Next →</button>
-        <button id="btnB" onclick="toggleLbBox()" class="px-2.5 py-1 rounded bg-emerald-600 font-semibold">Boxes (B)</button>
-        <button id="btnZ" onclick="toggleZoom()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">3x Zoom (Z)</button>
-        <button id="btnD" onclick="toggleDraw()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">+ Draw Box (D)</button>
-        <a id="lbGdrive" target="_blank" rel="noopener noreferrer" href="#" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 font-semibold">Open Original 1920×1080 on GDrive ↗</a>
-        <button onclick="closeLb()" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 font-semibold">Esc</button>
+        <span id="lbRes" class="hidden xl:inline-block px-2 py-1 rounded bg-slate-800 text-emerald-300 mono text-[11px]"></span>
+        <button id="btnB" onclick="toggleLbBox()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 font-semibold">Boxes <span class="kbd">B</span></button>
+        <button id="btnZ" onclick="cycleZoom()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">1× <span class="kbd">Z</span></button>
+        <button id="btnE" onclick="toggleEnhance()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"><span data-i18n="enhanceBtn">Contrast</span> <span class="kbd">E</span></button>
+        <button id="btnD" onclick="toggleDraw()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"><span data-i18n="lbDraw">+ Draw</span> <span class="kbd">D</span></button>
+        <a id="lbGdrive" target="_blank" rel="noopener noreferrer" href="#" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 font-semibold"><span data-i18n="lbOpenGdriveShort">GDrive 1080p</span> ↗</a>
       </div>
     </div>
+
+    <!-- Main Studio Body -->
     <div class="flex-1 flex min-h-0 overflow-hidden">
-      <div class="flex-1 bg-black flex items-center justify-center overflow-hidden relative p-2">
-        <div id="lbStage" class="relative max-w-full max-h-full aspect-video select-none overflow-hidden">
-          <img id="lbImg" class="w-full h-full object-contain block transition-transform duration-150" draggable="false" />
-          <svg id="lbSvg" viewBox="0 0 1920 1080" class="absolute inset-0 w-full h-full pointer-events-none transition-transform duration-150"></svg>
+      <!-- Photo Stage + Floating Left/Right Prev/Next Arrows -->
+      <div class="flex-1 flex flex-col min-w-0 bg-black relative">
+        <div id="stageWrap" class="flex-1 flex items-center justify-center overflow-hidden relative p-3">
+          <!-- Floating Left Previous Button -->
+          <button id="btnPrevFloat" onclick="lbStep(-1)" title="Previous (←)" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-20 rounded-2xl bg-slate-900/75 hover:bg-sky-600/90 border border-white/15 hover:border-sky-400 text-white flex flex-col items-center justify-center gap-0.5 shadow-xl backdrop-blur-sm transition disabled:opacity-25 disabled:pointer-events-none">
+            <span class="text-2xl leading-none">‹</span>
+            <span data-i18n="prev" class="text-[10px] font-semibold">Prev</span>
+          </button>
+
+          <!-- Floating Right Next Button -->
+          <button id="btnNextFloat" onclick="lbStep(1)" title="Next (→)" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-20 rounded-2xl bg-slate-900/75 hover:bg-sky-600/90 border border-white/15 hover:border-sky-400 text-white flex flex-col items-center justify-center gap-0.5 shadow-xl backdrop-blur-sm transition disabled:opacity-25 disabled:pointer-events-none">
+            <span class="text-2xl leading-none">›</span>
+            <span data-i18n="next" class="text-[10px] font-semibold">Next</span>
+          </button>
+
+          <!-- Image + Interactive SVG Stage -->
+          <div id="lbStage" class="relative max-w-full max-h-full aspect-video select-none overflow-hidden rounded-lg shadow-2xl">
+            <img id="lbImg" class="w-full h-full object-contain block transition-transform duration-150" draggable="false" />
+            <svg id="lbSvg" viewBox="0 0 1920 1080" class="absolute inset-0 w-full h-full pointer-events-none transition-transform duration-150"></svg>
+          </div>
+        </div>
+
+        <!-- Bottom Filmstrip Rail -->
+        <div class="h-20 bg-slate-950/95 border-t border-slate-800 px-4 flex items-center justify-center gap-2 overflow-x-auto dark-scroll shrink-0">
+          <div id="filmstrip" class="flex items-center gap-2"></div>
         </div>
       </div>
-      <aside class="w-80 bg-slate-900 border-l border-slate-800 p-3.5 flex flex-col gap-3.5 overflow-y-auto text-xs">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="font-bold text-slate-300">BOUNDING BOXES</span>
-            <button onclick="resetBoxes()" class="text-sky-400 hover:underline">Reset</button>
+
+      <!-- Right Approval & Annotation Sidebar -->
+      <aside class="w-84 max-w-[340px] bg-slate-900 border-l border-slate-800 p-4 flex flex-col gap-3.5 overflow-y-auto dark-scroll text-xs shrink-0">
+        <!-- Review Status Banner Card -->
+        <div id="reviewStatusCard" class="rounded-xl p-3 border text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span id="reviewStatusTitle" class="font-bold"></span>
+            <button id="btnClearReview" onclick="clearCurrentReview()" class="hidden text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600">Reset</button>
           </div>
-          <div id="lbBoxList" class="space-y-1.5"></div>
+          <p id="reviewStatusSub" class="text-[11px] mt-1 opacity-85"></p>
         </div>
+
+        <!-- Primary Approval Action -->
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-300">1-CLICK FLAG FOR NEXT LLM BATCH</span>
-            <button id="btnUnflag" onclick="unflagCurrent()" class="hidden text-[11px] px-2 py-0.5 rounded bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-700">Unflag</button>
+          <button id="btnApprove" onclick="approveCurrent()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+            <span>✓</span>
+            <span data-i18n="btnApprove">Approve Frame (OK)</span>
+            <span class="kbd">A</span>
+          </button>
+          <div class="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-300">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkAutoNext" type="checkbox" checked onchange="saveWorkflowPrefs()" class="rounded text-emerald-500" />
+              <span data-i18n="autoAdvance">Auto-next after action</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkSkipRev" type="checkbox" onchange="saveWorkflowPrefs()" class="rounded text-sky-500" />
+              <span data-i18n="skipReviewed">Skip reviewed</span>
+            </label>
           </div>
-          <input id="flagNote" placeholder="Optional note (e.g. missed calf on left)…" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-white" />
+        </div>
+
+        <!-- Flag for Next LLM Batch -->
+        <div class="space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <span data-i18n="sbFlag" class="font-bold text-slate-300 tracking-wide">FLAG FOR NEXT LLM BATCH</span>
+          </div>
+          <input id="flagNote" data-i18n-ph="notePh" placeholder="Optional note (e.g. missed calf on left)…" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-400" />
           <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="flagFrame('missed_dolphin')" class="py-1.5 rounded bg-rose-600 hover:bg-rose-500 font-semibold">Missed Dolphin</button>
-            <button onclick="flagFrame('wrong_or_clipped')" class="py-1.5 rounded bg-amber-600 hover:bg-amber-500 font-semibold">Wrong / Clipped</button>
-            <button onclick="flagFrame('false_positive')" class="py-1.5 rounded bg-slate-700 hover:bg-slate-600 font-semibold">False Positive</button>
-            <button onclick="flagFrame('apply_drawn_boxes')" class="py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 font-semibold">Use Drawn Box</button>
+            <button onclick="flagFrame('missed_dolphin')" class="py-2 px-2 rounded-lg bg-rose-600 hover:bg-rose-500 font-semibold flex items-center justify-between">
+              <span data-i18n="btnMissed">Missed Dolphin</span><span class="kbd">1</span>
+            </button>
+            <button onclick="flagFrame('wrong_or_clipped')" class="py-2 px-2 rounded-lg bg-amber-600 hover:bg-amber-500 font-semibold flex items-center justify-between">
+              <span data-i18n="btnClipped">Wrong / Clipped</span><span class="kbd">2</span>
+            </button>
+            <button onclick="flagFrame('false_positive')" class="py-2 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-semibold flex items-center justify-between">
+              <span data-i18n="btnFalsePos">False Positive</span><span class="kbd">3</span>
+            </button>
+            <button onclick="flagFrame('apply_drawn_boxes')" class="py-2 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold flex items-center justify-between">
+              <span data-i18n="btnDrawBox">Use Drawn Box</span><span class="kbd">4</span>
+            </button>
           </div>
           <p id="flagMsg" class="text-[11px] text-emerald-400 min-h-[16px]"></p>
         </div>
-        <div>
+
+        <!-- Bounding Boxes Editor -->
+        <div class="pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span data-i18n="sbBoxes" class="font-bold text-slate-300">BOUNDING BOXES</span>
+            <button data-i18n="reset" onclick="resetBoxes()" class="text-sky-400 hover:underline">Reset</button>
+          </div>
+          <div id="lbBoxList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Live YOLO .txt -->
+        <div class="pt-2 border-t border-slate-800">
           <div class="flex items-center justify-between mb-1">
             <span class="font-bold text-slate-300">LIVE YOLO .TXT</span>
-            <button onclick="copyYolo()" class="text-sky-400 hover:underline">Copy</button>
+            <button data-i18n="copy" onclick="copyYolo()" class="text-sky-400 hover:underline">Copy</button>
           </div>
-          <pre id="lbYolo" class="mono text-[11px] bg-slate-950 p-2 rounded border border-slate-800 overflow-x-auto"></pre>
+          <pre id="lbYolo" class="mono text-[11px] bg-slate-950 p-2 rounded-lg border border-slate-800 overflow-x-auto"></pre>
         </div>
-        <div class="pt-2 border-t border-slate-800 space-y-1.5">
-          <a id="lbFolderImg" target="_blank" rel="noopener noreferrer" href="#" class="block text-sky-400 hover:underline">Batch images/ Folder on GDrive ↗</a>
-          <a id="lbFolderLbl" target="_blank" rel="noopener noreferrer" href="#" class="block text-sky-400 hover:underline">Batch labels/ Folder on GDrive ↗</a>
+
+        <!-- Direct GDrive Folder Links -->
+        <div class="pt-2 border-t border-slate-800 space-y-1.5 text-[11px]">
+          <a id="lbFolderImg" target="_blank" rel="noopener noreferrer" href="#" class="block text-sky-400 hover:underline"><span data-i18n="lbFolderImg">Batch images/ Folder on GDrive</span> ↗</a>
+          <a id="lbFolderLbl" target="_blank" rel="noopener noreferrer" href="#" class="block text-sky-400 hover:underline"><span data-i18n="lbFolderLbl">Batch labels/ Folder on GDrive</span> ↗</a>
+        </div>
+
+        <!-- Keyboard Shortcuts Cheat Sheet -->
+        <div class="pt-2 border-t border-slate-800 text-[10px] text-slate-400 space-y-1">
+          <div data-i18n="kbdTitle" class="font-bold text-slate-300 uppercase">Shortcuts</div>
+          <div class="grid grid-cols-2 gap-1">
+            <span><span class="kbd">A</span> <span data-i18n="kbdApprove">Approve</span></span>
+            <span><span class="kbd">←/→</span> <span data-i18n="kbdNav">Prev / Next</span></span>
+            <span><span class="kbd">1-4</span> <span data-i18n="kbdFlag">Flag Reason</span></span>
+            <span><span class="kbd">Z</span> <span data-i18n="kbdZoom">1×/2×/3×/4×</span></span>
+            <span><span class="kbd">B</span> <span data-i18n="kbdBox">Toggle Box</span></span>
+            <span><span class="kbd">D</span> <span data-i18n="kbdDraw">Draw Box</span></span>
+            <span><span class="kbd">E</span> <span data-i18n="kbdEnh">Contrast</span></span>
+            <span><span class="kbd">Esc</span> <span data-i18n="kbdClose">Back to Grid</span></span>
+          </div>
         </div>
       </aside>
     </div>
@@ -237,30 +380,20 @@
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 text-xs shadow-xl">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-slate-900">Direct Google Drive API v3 Setup (No Apps Script)</h3>
+        <h3 data-i18n="authTitle" class="text-sm font-bold text-slate-900">Direct Google Drive API v3 Setup (No Apps Script)</h3>
         <button onclick="closeModal('authModal')" class="text-slate-500 font-bold text-sm">✕</button>
       </div>
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-slate-700">
-        <p class="font-semibold text-slate-900">Recommended: Private OAuth Client ID (Full Read + Write to bb_review_queue.md)</p>
-        <ol class="list-decimal ml-4 space-y-1">
-          <li>Open <a class="text-sky-600 underline font-semibold" target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/apis/credentials">Google Cloud Console → Credentials</a> and enable the <strong>Google Drive API</strong>.</li>
-          <li>Click <strong>+ Create Credentials → OAuth client ID → Web application</strong>.</li>
-          <li>Under <strong>Authorized JavaScript origins</strong>, add: <code class="mono bg-white px-1.5 py-0.5 rounded border border-slate-200 select-all" id="originDisplay">https://ywhenry88.github.io</code></li>
-          <li>Paste your <strong>Client ID</strong> below and click <strong>Save &amp; Sign In</strong>. Your Drive stays 100% private.</li>
-        </ol>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-slate-700">
+        <p class="font-semibold text-slate-900">Origin: <code class="mono bg-white px-1.5 py-0.5 rounded border border-slate-200 select-all" id="originDisplay">https://ywhenry88.github.io</code></p>
+        <p class="text-[11px] text-slate-600">Your Google OAuth 2.0 Web Client ID is pre-filled. Review approvals sync to <code class="mono">review_approvals.json</code> and flags sync to <code class="mono">bb_review_queue.md</code> directly inside <code class="mono">YOLO26_Dolphin_Dataset</code>.</p>
       </div>
       <div class="space-y-3">
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Google OAuth 2.0 Web Client ID (Private Read + Write)</label>
-          <input id="clientIdIn" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 mono text-[11px]" />
-        </div>
-        <div class="relative flex items-center py-1">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-3 text-slate-400 uppercase text-[10px] font-semibold">OR (Public Read-Only Folder)</span>
-          <div class="flex-grow border-t border-slate-200"></div>
+          <label class="block font-semibold text-slate-700 mb-1">Google OAuth 2.0 Web Client ID</label>
+          <input id="clientIdIn" class="w-full px-3 py-2 rounded-lg border border-slate-300 mono text-[11px]" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Google Cloud API Key (Optional — only if YOLO26_Dolphin_Dataset is shared "Anyone with the link")</label>
+          <label class="block font-semibold text-slate-700 mb-1">Google Cloud API Key (Optional Read-Only)</label>
           <input id="apiKeyIn" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg border border-slate-300 mono text-[11px]" />
         </div>
         <div>
@@ -269,8 +402,8 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('authModal')" class="px-3.5 py-1.5 rounded-lg border border-slate-200">Cancel</button>
-        <button onclick="saveAuthConfig()" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold">Save &amp; Connect</button>
+        <button data-i18n="cancel" onclick="closeModal('authModal')" class="px-3.5 py-1.5 rounded-lg border border-slate-200">Cancel</button>
+        <button data-i18n="saveConnect" onclick="saveAuthConfig()" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold">Save &amp; Connect</button>
       </div>
     </div>
   </div>
@@ -279,21 +412,23 @@
   <div id="queueModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-3 text-xs shadow-xl">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold">Manual Review Queue (bb_review_queue.md)</h3>
+        <h3 data-i18n="qTitle" class="text-sm font-bold">Manual Review Queue (bb_review_queue.md)</h3>
         <button onclick="closeModal('queueModal')" class="text-slate-500 font-bold text-sm">✕</button>
       </div>
       <pre id="qPreview" class="mono text-[11px] bg-slate-50 p-3 rounded-lg border border-slate-200 max-h-80 overflow-auto"></pre>
       <div class="flex justify-between">
-        <button onclick="clearQueue()" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700">Clear Local Queue</button>
-        <button onclick="pushQueueToDrive()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Directly to Google Drive</button>
+        <button data-i18n="clearQ" onclick="clearQueue()" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700">Clear Local Queue</button>
+        <button data-i18n="saveQDrive" onclick="pushQueueToDrive()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Directly to Google Drive</button>
       </div>
     </div>
   </div>
 
 <script>
+const VIEWER_VERSION = 'v2.0';
 const DEFAULT_CLIENT_ID = '665069228764-ni5pq18dbqa1fqc84m66h9ou203qdpc1.apps.googleusercontent.com';
 const DEFAULT_FOLDER_ID = '1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu';
 const REVIEW_QUEUE_FILE_ID = '1UST6LpLD3mXGmU-BWcBUY66Chmwvud1n';
+const APPROVALS_FILENAME = 'review_approvals.json';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
 
@@ -306,16 +441,302 @@ let CFG = {
 let ACCESS_TOKEN = sessionStorage.getItem('yolo26_gd_token') || '';
 let TOKEN_EXP = Number(sessionStorage.getItem('yolo26_gd_token_exp') || '0');
 let TOKEN_CLIENT = null;
+let APPROVALS_FILE_ID = localStorage.getItem('yolo26_approvals_file_id') || '';
 
 let DS = null, STATUS = null, BATCH_MAP = {}, FILTERED = [], PAGE = 1, PER_PAGE = 60;
-let LB_IDX = -1, LB_BOXES = [], SHOW_BOX = true, ZOOMED = false, DRAWING = false, DRAG_START = null;
+let LB_IDX = -1, LB_BOXES = [], SHOW_BOX = true, ZOOM_LVL = 1, ENHANCE = false;
+let DRAWING = false, DRAG_START = null, DRAG_CUR = null;
+let PAN_X = 0, PAN_Y = 0, PANNING = false, PAN_START = null;
 
-// Caches: folderId -> Map(filename -> fileId), and "folderId|filename" -> Promise<{blobUrl, size, fileId}>
 const FOLDER_INDEX_CACHE = new Map();
 const IMG_BLOB_CACHE = new Map();
+
+// Persistent review states: QUEUE (flagged) + APPROVED (map of "batch_0024/filename.jpg" -> ISO timestamp)
 let QUEUE = JSON.parse(localStorage.getItem('yolo26_queue_v1') || '[]');
+let APPROVED = JSON.parse(localStorage.getItem('yolo26_approved_v1') || '{}');
+let PREFS = JSON.parse(localStorage.getItem('yolo26_prefs_v2') || '{"autoNext":true,"skipRev":false}');
+
+let LANG = localStorage.getItem('yolo26_lang') || 'en';
+const I18N = {
+  en: {
+    appTitle: 'YOLO26 Chinese White Dolphin Dataset',
+    tabOv: 'Overview & Ledger',
+    tabEx: 'BBox Approval Explorer',
+    syncLive: 'Sync Live',
+    queue: 'Queue',
+    driveSetup: 'Drive Setup',
+    bannerTitle: 'Direct Google Drive Connection (No Apps Script Required)',
+    bannerDesc: 'Sign in to connect directly to YOLO26_Dolphin_Dataset via Google Drive API v3 for realtime batch status, native 1920×1080 photos, and synced review approvals.',
+    signIn: 'Sign in with Google',
+    connected: 'Google Connected ✓',
+    apiKeyMode: 'API Key Mode',
+    notConnected: 'Not Connected',
+    settings: 'Settings',
+    kpiTotal: 'Total Images',
+    kpiTotalSub: '1920×1080 Full HD',
+    kpiPos: 'Positive Dolphins',
+    kpiPosSub: '70.0% of dataset',
+    kpiBox: 'Tight BBoxes',
+    kpiBoxSub: 'Neon LLM verified',
+    kpiBg: 'Marine BGs',
+    kpiBgSub: '30.0% hard-negative',
+    kpiReviewed: 'QA Review Progress',
+    kpiStage: 'Live Pipeline Stage',
+    ledgerTitle: 'Batch Ledger (Realtime Direct from Google Drive)',
+    ledgerSub: 'Auto-refreshes every 30 seconds whenever a new 2-hour batch finishes',
+    startReviewBtn: 'Start Reviewing Pending Frames →',
+    openRoot: 'Open Root GDrive Folder',
+    thBatch: 'Batch',
+    thCompleted: 'Completed (HKT)',
+    thImages: 'Images',
+    thPos: 'Pos / BBoxes',
+    thBg: 'BG',
+    thReview: 'Review Progress',
+    thLinks: 'Google Drive Direct Links',
+    thExplore: 'Explore',
+    emptyLedger: 'Connect Google Drive above to load live dataset batches.',
+    backMain: 'Main',
+    backToGrid: 'Back to Explorer',
+    reviewNextUnrev: 'Review Next Unreviewed →',
+    optAllFrames: 'All Frames',
+    optPos: 'Positive Dolphins',
+    optBg: 'Hard-Negative Backgrounds',
+    optMulti: 'Multi-Dolphin Pods',
+    revAll: 'All Review Statuses',
+    revPending: 'Unreviewed Only (Pending)',
+    revApproved: 'Approved ✓',
+    revFlagged: 'Flagged in Queue ⚑',
+    searchPh: 'Search filename (e.g. c17_f0594)…',
+    showBoxes: 'Show BBoxes',
+    prev: 'Prev',
+    next: 'Next',
+    enhanceBtn: 'Contrast',
+    lbDraw: '+ Draw',
+    lbOpenGdriveShort: 'GDrive 1080p',
+    btnApprove: 'Approve Frame (OK)',
+    autoAdvance: 'Auto-next after action',
+    skipReviewed: 'Skip reviewed',
+    sbFlag: 'FLAG FOR NEXT LLM BATCH',
+    notePh: 'Optional note (e.g. missed calf on left)…',
+    btnMissed: 'Missed Dolphin',
+    btnClipped: 'Wrong / Clipped',
+    btnFalsePos: 'False Positive',
+    btnDrawBox: 'Use Drawn Box',
+    sbBoxes: 'BOUNDING BOXES',
+    reset: 'Reset',
+    copy: 'Copy',
+    lbFolderImg: 'Batch images/ Folder on GDrive',
+    lbFolderLbl: 'Batch labels/ Folder on GDrive',
+    kbdTitle: 'Shortcuts',
+    kbdApprove: 'Approve',
+    kbdNav: 'Prev / Next',
+    kbdFlag: 'Flag Reason',
+    kbdZoom: '1×/2×/3×/4×',
+    kbdBox: 'Toggle Box',
+    kbdDraw: 'Draw Box',
+    kbdEnh: 'Contrast',
+    kbdClose: 'Back to Grid',
+    authTitle: 'Direct Google Drive API v3 Setup (No Apps Script)',
+    cancel: 'Cancel',
+    saveConnect: 'Save & Connect',
+    qTitle: 'Manual Review Queue (bb_review_queue.md)',
+    clearQ: 'Clear Local Queue',
+    saveQDrive: 'Save Directly to Google Drive',
+    exploreBtn: 'Review',
+    allBatches: 'All Batches',
+    framesUnit: 'frames',
+    tagApproved: 'APPROVED',
+    tagFalsePos: 'FALSE +VE',
+    tagMissed: 'MISSED',
+    tagClipped: 'CLIPPED',
+    tagDrawBox: 'DRAW BOX',
+    statusApprovedTitle: '✓ REVIEWED — APPROVED',
+    statusApprovedSub: 'Already verified OK. No need to recheck.',
+    statusFlaggedTitle: '⚑ REVIEWED — FLAGGED',
+    statusFlaggedSub: 'Queued in bb_review_queue.md for next LLM batch.',
+    statusPendingTitle: '○ PENDING REVIEW',
+    statusPendingSub: 'Not yet reviewed. Press A to approve or 1–4 to flag.',
+    pillPending: '○ Pending',
+    pillApproved: '✓ Approved',
+    runningBatch: 'Running Batch #',
+    idleBatch: 'Idle · Batch #',
+    readyWord: 'Ready',
+    subPrefix: 'verified 1920×1080 frames · Direct Google Drive API v3 · Updated',
+    subDefault: 'Direct Google Drive API v3 · Full-Size 1920×1080 Approval Studio',
+    progLabel: 'Filtered Review Progress',
+    approvedWord: 'Approved',
+    flaggedWord: 'Flagged',
+    pendingWord: 'Pending',
+    clearStatus: 'Unmark',
+    allDoneMsg: 'All frames in current filter are reviewed!'
+  },
+  zh: {
+    appTitle: 'YOLO26 中華白海豚數據集',
+    tabOv: '總覽與批次記錄',
+    tabEx: '標註框審核瀏覽器',
+    syncLive: '即時同步',
+    queue: '待覆核',
+    driveSetup: 'Drive 設定',
+    bannerTitle: '直連 Google Drive API v3（無需 Apps Script）',
+    bannerDesc: '登入直連 YOLO26_Dolphin_Dataset，即時查看批次狀態、1920×1080 原圖並同步審核進度。',
+    signIn: '登入 Google',
+    connected: 'Google 已連線 ✓',
+    apiKeyMode: 'API 金鑰模式',
+    notConnected: '未連線',
+    settings: '設定',
+    kpiTotal: '總影像數',
+    kpiTotalSub: '1920×1080 全高清',
+    kpiPos: '海豚正樣本',
+    kpiPosSub: '佔數據集 70.0%',
+    kpiBox: '精準標註框',
+    kpiBoxSub: 'Neon LLM 驗證',
+    kpiBg: '海面負樣本',
+    kpiBgSub: '30.0% 難負樣本',
+    kpiReviewed: '人工審核進度',
+    kpiStage: '即時流程階段',
+    ledgerTitle: '批次記錄表（即時讀取 Google Drive）',
+    ledgerSub: '每 30 秒自動檢查最新 2 小時批次進度並同步更新',
+    startReviewBtn: '開始審核待檢查影像 →',
+    openRoot: '開啟 Google Drive 主資料夾',
+    thBatch: '批次',
+    thCompleted: '完成時間 (HKT)',
+    thImages: '影像數',
+    thPos: '正樣本 / 標註框',
+    thBg: '負樣本',
+    thReview: '審核進度',
+    thLinks: 'Google Drive 直連',
+    thExplore: '審核',
+    emptyLedger: '請先登入上方的 Google Drive 以載入即時數據集批次。',
+    backMain: '主頁',
+    backToGrid: '返回瀏覽列表',
+    reviewNextUnrev: '審核下一張未檢查影像 →',
+    optAllFrames: '全部影像',
+    optPos: '海豚正樣本',
+    optBg: '海面難負樣本',
+    optMulti: '多海豚群體',
+    revAll: '全部審核狀態',
+    revPending: '僅顯示未審核',
+    revApproved: '已審核通過 ✓',
+    revFlagged: '已標記待修正 ⚑',
+    searchPh: '搜尋檔名（例如 c17_f0594）…',
+    showBoxes: '顯示標註框',
+    prev: '上一張',
+    next: '下一張',
+    enhanceBtn: '增強對比',
+    lbDraw: '+ 繪製框',
+    lbOpenGdriveShort: 'GDrive 原圖',
+    btnApprove: '審核通過 (OK)',
+    autoAdvance: '操作後自動跳下一張',
+    skipReviewed: '跳過已審核影像',
+    sbFlag: '標記供下次 LLM 批次修正',
+    notePh: '備註（例如：左側漏標幼豚）…',
+    btnMissed: '漏標海豚',
+    btnClipped: '框選錯誤 / 截斷',
+    btnFalsePos: '誤判正樣本',
+    btnDrawBox: '套用自訂框',
+    sbBoxes: '標註框座標',
+    reset: '重設',
+    copy: '複製',
+    lbFolderImg: '於 Google Drive 開啟批次 images/ 資料夾',
+    lbFolderLbl: '於 Google Drive 開啟批次 labels/ 資料夾',
+    kbdTitle: '快捷鍵',
+    kbdApprove: '審核通過',
+    kbdNav: '上 / 下一張',
+    kbdFlag: '標記問題',
+    kbdZoom: '1×/2×/3×/4×',
+    kbdBox: '開關標註框',
+    kbdDraw: '繪製標註框',
+    kbdEnh: '對比增強',
+    kbdClose: '返回列表',
+    authTitle: '直連 Google Drive API v3 設定（無需 Apps Script）',
+    cancel: '取消',
+    saveConnect: '儲存並連線',
+    qTitle: '人工覆核隊列 (bb_review_queue.md)',
+    clearQ: '清除本地隊列',
+    saveQDrive: '直接儲存至 Google Drive',
+    exploreBtn: '審核',
+    allBatches: '全部批次',
+    framesUnit: '張影像',
+    tagApproved: '已審核 OK',
+    tagFalsePos: '誤判正樣本',
+    tagMissed: '漏標海豚',
+    tagClipped: '框選錯誤',
+    tagDrawBox: '自訂標註框',
+    statusApprovedTitle: '✓ 已審核 — 確認正確',
+    statusApprovedSub: '此影像已完成審核，無需重複檢查。',
+    statusFlaggedTitle: '⚑ 已審核 — 已標記問題',
+    statusFlaggedSub: '已寫入 bb_review_queue.md，下次排程將自動修正。',
+    statusPendingTitle: '○ 尚未審核',
+    statusPendingSub: '按 A 確認通過，或按 1–4 標記問題。',
+    pillPending: '○ 待審核',
+    pillApproved: '✓ 已審核',
+    runningBatch: '執行中 Batch #',
+    idleBatch: '待機中 · Batch #',
+    readyWord: '就緒',
+    subPrefix: '張已驗證 1920×1080 影像 · 直連 Google Drive API v3 · 更新於',
+    subDefault: '直連 Google Drive API v3 · 1920×1080 原圖審核系統',
+    progLabel: '目前篩選審核進度',
+    approvedWord: '已通過',
+    flaggedWord: '已標記',
+    pendingWord: '待審核',
+    clearStatus: '重設狀態',
+    allDoneMsg: '目前篩選範圍內的所有影像均已審核完成！'
+  }
+};
 
 const $ = id => document.getElementById(id);
+function t(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
+function recKey(r) { return `batch_${String(r.b).padStart(4, '0')}/${r.f}`; }
+function getFlagForRecord(r) {
+  const batch = `batch_${String(r.b).padStart(4, '0')}`;
+  return QUEUE.find(x => x.batch === batch && x.file === r.f) || null;
+}
+function isApprovedRecord(r) { return Boolean(APPROVED[recKey(r)]); }
+function getReviewState(r) {
+  const fl = getFlagForRecord(r);
+  if (fl) return { type: 'flagged', flag: fl };
+  if (isApprovedRecord(r)) return { type: 'approved', ts: APPROVED[recKey(r)] };
+  return { type: 'pending' };
+}
+function getReasonMeta(reason) {
+  const map = {
+    false_positive: { label: t('tagFalsePos'), cls: 'bg-rose-600 text-white' },
+    missed_dolphin: { label: t('tagMissed'), cls: 'bg-rose-600 text-white' },
+    wrong_or_clipped: { label: t('tagClipped'), cls: 'bg-amber-600 text-white' },
+    apply_drawn_boxes: { label: t('tagDrawBox'), cls: 'bg-indigo-600 text-white' }
+  };
+  return map[reason] || { label: reason.toUpperCase(), cls: 'bg-rose-600 text-white' };
+}
+
+function toggleLang() {
+  LANG = LANG === 'en' ? 'zh' : 'en';
+  localStorage.setItem('yolo26_lang', LANG);
+  applyLang();
+}
+
+function applyLang() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  if ($('btnLang')) $('btnLang').textContent = LANG === 'zh' ? 'English' : '繁體中文';
+  updateAuthUI();
+  if (STATUS) {
+    const running = STATUS.status === 'running';
+    $('statusText').textContent = running ? `${t('runningBatch')}${STATUS.active_batch}` : `${t('idleBatch')}${STATUS.active_batch} ${t('readyWord')}`;
+  } else {
+    $('statusText').textContent = t('notConnected');
+  }
+  if (DS) {
+    $('subTitle').textContent = `${VIEWER_VERSION} · ${DS.total_images.toLocaleString()} ${t('subPrefix')} ${DS.updated_at_hkt}`;
+    updateGlobalKPIs();
+    renderLedger();
+    populateBatchSelect();
+    renderGrid();
+    if (LB_IDX >= 0) renderLbStatusUI();
+  } else {
+    $('subTitle').textContent = `${VIEWER_VERSION} · ${t('subDefault')}`;
+  }
+}
 
 function openModal(id) {
   if (id === 'authModal') {
@@ -329,57 +750,49 @@ function openModal(id) {
 }
 function closeModal(id) { $(id).classList.add('hidden'); }
 
-function switchTab(t) {
-  $('secOv').classList.toggle('hidden', t !== 'ov');
-  $('secEx').classList.toggle('hidden', t !== 'ex');
-  $('tabOv').className = t === 'ov' ? 'px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
-  $('tabEx').className = t === 'ex' ? 'px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+function switchTab(tab) {
+  $('secOv').classList.toggle('hidden', tab !== 'ov');
+  $('secEx').classList.toggle('hidden', tab !== 'ex');
+  $('tabOv').className = tab === 'ov' ? 'px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+  $('tabEx').className = tab === 'ex' ? 'px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+  if ($('tabOvM')) {
+    $('tabOvM').className = tab === 'ov' ? 'flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200' : 'flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200';
+    $('tabExM').className = tab === 'ex' ? 'flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200' : 'flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200';
+  }
+  if (tab === 'ex' && DS) renderGrid();
 }
 
-function hasValidToken() {
-  return Boolean(ACCESS_TOKEN && Date.now() < TOKEN_EXP - 30000);
-}
-
-function canCallDrive() {
-  return hasValidToken() || Boolean(CFG.apiKey);
-}
+function backToMainFromLb() { closeLb(); switchTab('ov'); }
+function hasValidToken() { return Boolean(ACCESS_TOKEN && Date.now() < TOKEN_EXP - 30000); }
+function canCallDrive() { return hasValidToken() || Boolean(CFG.apiKey); }
 
 function saveAuthConfig() {
-  CFG.clientId = $('clientIdIn').value.trim();
+  CFG.clientId = $('clientIdIn').value.trim() || DEFAULT_CLIENT_ID;
   CFG.apiKey = $('apiKeyIn').value.trim();
   CFG.folderId = $('folderIdIn').value.trim() || DEFAULT_FOLDER_ID;
   localStorage.setItem('yolo26_gd_client_id', CFG.clientId);
   localStorage.setItem('yolo26_gd_api_key', CFG.apiKey);
   localStorage.setItem('yolo26_gd_folder_id', CFG.folderId);
   closeModal('authModal');
-  if (CFG.clientId) {
-    requestGoogleSignIn();
-  } else if (CFG.apiKey) {
-    syncAll(true);
-  }
+  if (CFG.clientId) requestGoogleSignIn();
+  else if (CFG.apiKey) syncAll(true);
 }
 
 function handleSignInClick() {
-  if (!CFG.clientId) {
-    openModal('authModal');
-    return;
-  }
+  if (!CFG.clientId) { openModal('authModal'); return; }
   requestGoogleSignIn();
 }
 
 function requestGoogleSignIn() {
   if (!window.google || !google.accounts || !google.accounts.oauth2) {
-    $('bannerMsg').textContent = 'Google Identity Services script is still loading. Please try again in 2 seconds.';
+    $('bannerMsg').textContent = 'Google Identity Services is loading… try again in 2 seconds.';
     return;
   }
   TOKEN_CLIENT = google.accounts.oauth2.initTokenClient({
     client_id: CFG.clientId,
     scope: 'https://www.googleapis.com/auth/drive',
     callback: (resp) => {
-      if (resp.error) {
-        $('bannerMsg').textContent = 'Google Sign-In error: ' + resp.error;
-        return;
-      }
+      if (resp.error) { $('bannerMsg').textContent = 'Google Sign-In error: ' + resp.error; return; }
       ACCESS_TOKEN = resp.access_token;
       TOKEN_EXP = Date.now() + (Number(resp.expires_in || 3500) * 1000);
       sessionStorage.setItem('yolo26_gd_token', ACCESS_TOKEN);
@@ -395,15 +808,15 @@ function updateAuthUI() {
   const connected = canCallDrive();
   $('btnSync').classList.toggle('hidden', !connected);
   if (hasValidToken()) {
-    $('btnSignIn').textContent = 'Google Connected ✓';
+    $('btnSignIn').textContent = t('connected');
     $('btnSignIn').className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition';
     $('connectBanner').classList.add('hidden');
   } else if (CFG.apiKey) {
-    $('btnSignIn').textContent = 'API Key Mode';
+    $('btnSignIn').textContent = t('apiKeyMode');
     $('btnSignIn').className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-amber-50 text-amber-800 border border-amber-200 transition';
     $('connectBanner').classList.add('hidden');
   } else {
-    $('btnSignIn').textContent = 'Sign in with Google';
+    $('btnSignIn').textContent = t('signIn');
     $('btnSignIn').className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-sky-600 hover:bg-sky-700 text-white transition shadow-xs';
     $('connectBanner').classList.remove('hidden');
   }
@@ -412,23 +825,19 @@ function updateAuthUI() {
 async function driveFetch(url, opts = {}) {
   const headers = new Headers(opts.headers || {});
   let finalUrl = url;
-  if (hasValidToken()) {
-    headers.set('Authorization', 'Bearer ' + ACCESS_TOKEN);
-  } else if (CFG.apiKey) {
-    finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(CFG.apiKey);
-  } else {
-    throw new Error('Not signed in to Google Drive');
-  }
+  if (hasValidToken()) headers.set('Authorization', 'Bearer ' + ACCESS_TOKEN);
+  else if (CFG.apiKey) finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(CFG.apiKey);
+  else throw new Error('Not signed in to Google Drive');
   const r = await fetch(finalUrl, { ...opts, headers });
   if (r.status === 401 && hasValidToken()) {
     ACCESS_TOKEN = '';
     sessionStorage.removeItem('yolo26_gd_token');
     updateAuthUI();
-    throw new Error('Google session expired — click Sign in with Google to reconnect');
+    throw new Error('Google session expired — click Sign in with Google');
   }
   if (!r.ok) {
     const txt = await r.text();
-    throw new Error(`Drive API ${r.status}: ${txt.slice(0, 140)}`);
+    throw new Error(`Drive API ${r.status}: ${txt.slice(0, 120)}`);
   }
   return r;
 }
@@ -444,53 +853,6 @@ async function findLatestFile(folderId, exactName) {
 async function downloadJsonFile(fileId) {
   const r = await driveFetch(`${DRIVE_API}/files/${fileId}?alt=media`);
   return await r.json();
-}
-
-async function syncStatus() {
-  if (!canCallDrive()) return;
-  try {
-    const f = await findLatestFile(CFG.folderId, 'pipeline_status.json');
-    if (!f) return;
-    const s = await downloadJsonFile(f.id);
-    const prevBatch = STATUS?.last_batch?.num || 0;
-    STATUS = s;
-    const running = s.status === 'running';
-    $('statusDot').className = 'w-2 h-2 rounded-full ' + (running ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500');
-    $('statusText').textContent = running ? `Running Batch #${s.active_batch}` : `Idle · Batch #${s.active_batch} Ready`;
-    $('kStage').textContent = s.active_stage || 'Idle';
-    if (DS && s.last_batch && s.last_batch.num > prevBatch && prevBatch > 0) {
-      syncDataset();
-    }
-  } catch (e) {
-    $('connectBanner').classList.remove('hidden');
-    $('bannerMsg').textContent = 'Google Drive sync error: ' + e.message;
-  }
-}
-
-async function syncDataset() {
-  if (!canCallDrive()) return;
-  try {
-    const f = await findLatestFile(CFG.folderId, 'dataset_index.json');
-    if (!f) throw new Error('dataset_index.json not found in YOLO26_Dolphin_Dataset');
-    const d = await downloadJsonFile(f.id);
-    DS = d;
-    BATCH_MAP = {};
-    d.batches.forEach(b => BATCH_MAP[b.num] = b);
-    $('navCnt').textContent = d.total_images.toLocaleString();
-    $('subTitle').textContent = `${d.total_images.toLocaleString()} verified 1920×1080 frames · Direct Google Drive API v3 · Updated ${d.updated_at_hkt}`;
-    $('kTotal').textContent = d.total_images.toLocaleString();
-    $('kPos').textContent = d.total_positives.toLocaleString();
-    $('kBox').textContent = d.total_boxes.toLocaleString();
-    $('kBg').textContent = d.total_backgrounds.toLocaleString();
-    $('kBat').textContent = d.batches.length;
-    $('kUpd').textContent = d.updated_at_hkt;
-    renderLedger();
-    populateBatchSelect();
-    applyFilter();
-  } catch (e) {
-    $('connectBanner').classList.remove('hidden');
-    $('bannerMsg').textContent = 'Google Drive index error: ' + e.message;
-  }
 }
 
 async function syncQueueFromDrive() {
@@ -517,9 +879,107 @@ async function syncQueueFromDrive() {
       QUEUE.forEach(x => merged.set(x.batch + '|' + x.file, x));
       QUEUE = Array.from(merged.values());
       updateQBadge();
-      if (DS) renderGrid();
+      if (DS) { updateGlobalKPIs(); renderLedger(); renderGrid(); }
     }
   } catch (_) {}
+}
+
+async function syncApprovalsFromDrive() {
+  if (!canCallDrive()) return;
+  try {
+    const f = await findLatestFile(CFG.folderId, APPROVALS_FILENAME);
+    if (f) {
+      APPROVALS_FILE_ID = f.id;
+      localStorage.setItem('yolo26_approvals_file_id', f.id);
+      const data = await downloadJsonFile(f.id);
+      if (data && data.approved) {
+        APPROVED = { ...data.approved, ...APPROVED };
+        localStorage.setItem('yolo26_approved_v1', JSON.stringify(APPROVED));
+        if (DS) { updateGlobalKPIs(); renderLedger(); renderGrid(); }
+      }
+    }
+  } catch (_) {}
+}
+
+let APPROVAL_SAVE_TIMER = null;
+function scheduleSaveApprovalsToDrive() {
+  localStorage.setItem('yolo26_approved_v1', JSON.stringify(APPROVED));
+  if (!hasValidToken()) return;
+  $('driveSyncState').textContent = 'Syncing approvals…';
+  clearTimeout(APPROVAL_SAVE_TIMER);
+  APPROVAL_SAVE_TIMER = setTimeout(async () => {
+    try {
+      const payload = JSON.stringify({ updated_at: new Date().toISOString(), count: Object.keys(APPROVED).length, approved: APPROVED }, null, 2);
+      if (!APPROVALS_FILE_ID) {
+        const existing = await findLatestFile(CFG.folderId, APPROVALS_FILENAME);
+        if (existing) APPROVALS_FILE_ID = existing.id;
+      }
+      if (APPROVALS_FILE_ID) {
+        await driveFetch(`${DRIVE_UPLOAD_API}/files/${APPROVALS_FILE_ID}?uploadType=media`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+          body: payload
+        });
+      } else {
+        const boundary = '-------yolo26bndry99';
+        const meta = JSON.stringify({ name: APPROVALS_FILENAME, parents: [CFG.folderId], mimeType: 'application/json' });
+        const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+        const resp = await driveFetch(`${DRIVE_UPLOAD_API}/files?uploadType=multipart&fields=id`, {
+          method: 'POST',
+          headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+          body
+        });
+        const j = await resp.json();
+        if (j.id) {
+          APPROVALS_FILE_ID = j.id;
+          localStorage.setItem('yolo26_approvals_file_id', j.id);
+        }
+      }
+      $('driveSyncState').textContent = 'Drive synced ✓';
+    } catch (e) {
+      $('driveSyncState').textContent = 'Local saved';
+    }
+  }, 600);
+}
+
+async function syncStatus() {
+  if (!canCallDrive()) return;
+  try {
+    const f = await findLatestFile(CFG.folderId, 'pipeline_status.json');
+    if (!f) return;
+    const s = await downloadJsonFile(f.id);
+    const prevBatch = STATUS?.last_batch?.num || 0;
+    STATUS = s;
+    const running = s.status === 'running';
+    $('statusDot').className = 'w-2 h-2 rounded-full ' + (running ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500');
+    $('statusText').textContent = running ? `${t('runningBatch')}${s.active_batch}` : `${t('idleBatch')}${s.active_batch} ${t('readyWord')}`;
+    $('kStage').textContent = s.active_stage || 'Idle';
+    if (DS && s.last_batch && s.last_batch.num > prevBatch && prevBatch > 0) syncDataset();
+  } catch (e) {
+    $('connectBanner').classList.remove('hidden');
+    $('bannerMsg').textContent = 'Google Drive sync error: ' + e.message;
+  }
+}
+
+async function syncDataset() {
+  if (!canCallDrive()) return;
+  try {
+    const f = await findLatestFile(CFG.folderId, 'dataset_index.json');
+    if (!f) throw new Error('dataset_index.json not found in YOLO26_Dolphin_Dataset');
+    const d = await downloadJsonFile(f.id);
+    DS = d;
+    BATCH_MAP = {};
+    d.batches.forEach(b => BATCH_MAP[b.num] = b);
+    $('navCnt').textContent = d.total_images.toLocaleString();
+    $('subTitle').textContent = `${VIEWER_VERSION} · ${d.total_images.toLocaleString()} ${t('subPrefix')} ${d.updated_at_hkt}`;
+    updateGlobalKPIs();
+    renderLedger();
+    populateBatchSelect();
+    applyFilter();
+  } catch (e) {
+    $('connectBanner').classList.remove('hidden');
+    $('bannerMsg').textContent = 'Google Drive index error: ' + e.message;
+  }
 }
 
 function syncAll() {
@@ -527,18 +987,62 @@ function syncAll() {
   if (!canCallDrive()) return;
   syncStatus();
   syncQueueFromDrive();
+  syncApprovalsFromDrive();
   syncDataset();
 }
 
+function updateGlobalKPIs() {
+  if (!DS) return;
+  $('kTotal').textContent = DS.total_images.toLocaleString();
+  $('kPos').textContent = DS.total_positives.toLocaleString();
+  $('kBox').textContent = DS.total_boxes.toLocaleString();
+  $('kBg').textContent = DS.total_backgrounds.toLocaleString();
+  $('kUpd').textContent = DS.updated_at_hkt;
+  let app = 0, flg = 0;
+  DS.records.forEach(r => {
+    const st = getReviewState(r);
+    if (st.type === 'flagged') flg++;
+    else if (st.type === 'approved') app++;
+  });
+  const rev = app + flg;
+  const pct = DS.total_images ? ((rev / DS.total_images) * 100).toFixed(1) : '0.0';
+  $('kRev').textContent = `${rev.toLocaleString()} (${pct}%)`;
+  $('kRevSub').textContent = `${app} ${t('approvedWord')} · ${flg} ${t('flaggedWord')}`;
+}
+
 function renderLedger() {
-  const rows = [...DS.batches].reverse().map(b => `
+  if (!DS) return;
+  const perBatch = {};
+  DS.records.forEach(r => {
+    if (!perBatch[r.b]) perBatch[r.b] = { app: 0, flg: 0, tot: 0 };
+    perBatch[r.b].tot++;
+    const st = getReviewState(r);
+    if (st.type === 'flagged') perBatch[r.b].flg++;
+    else if (st.type === 'approved') perBatch[r.b].app++;
+  });
+  const rows = [...DS.batches].reverse().map(b => {
+    const st = perBatch[b.num] || { app: 0, flg: 0, tot: b.total };
+    const rev = st.app + st.flg;
+    const pctApp = st.tot ? (st.app / st.tot) * 100 : 0;
+    const pctFlg = st.tot ? (st.flg / st.tot) * 100 : 0;
+    return `
     <tr class="hover:bg-slate-50">
       <td class="px-3.5 py-2.5 font-bold mono">${b.id}</td>
       <td class="px-3.5 py-2.5 text-slate-600">${b.date || '—'}</td>
       <td class="px-3.5 py-2.5 text-right font-semibold">${b.total}</td>
       <td class="px-3.5 py-2.5 text-right text-emerald-700 font-semibold">${b.pos} / ${b.boxes}</td>
       <td class="px-3.5 py-2.5 text-right text-slate-600">${b.bg}</td>
-      <td class="px-3.5 py-2.5 text-slate-600">${b.runtime || '—'}</td>
+      <td class="px-3.5 py-2.5 min-w-[140px]">
+        <div class="flex items-center justify-between text-[10px] mono mb-0.5">
+          <span class="text-emerald-700 font-semibold">✓${st.app}</span>
+          <span class="text-rose-600 font-semibold">⚑${st.flg}</span>
+          <span class="text-slate-500">${rev}/${st.tot}</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden flex">
+          <div class="bg-emerald-500 h-full" style="width:${pctApp}%"></div>
+          <div class="bg-rose-500 h-full" style="width:${pctFlg}%"></div>
+        </div>
+      </td>
       <td class="px-3.5 py-2.5 space-x-2">
         <a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline" href="https://drive.google.com/drive/folders/${b.folder}">Folder</a>
         <a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline" href="https://drive.google.com/drive/folders/${b.images}">images/</a>
@@ -546,37 +1050,54 @@ function renderLedger() {
         ${b.grid ? `<a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline" href="https://drive.google.com/file/d/${b.grid}/view">grid</a>` : ''}
       </td>
       <td class="px-3.5 py-2.5">
-        <button onclick="jumpBatch(${b.num})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold">Explore</button>
+        <button onclick="jumpBatch(${b.num})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold">${t('exploreBtn')}</button>
       </td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
   $('ledgerBody').innerHTML = rows;
 }
 
 function populateBatchSelect() {
   const cur = $('fBatch').value;
-  $('fBatch').innerHTML = '<option value="all">All Batches (' + DS.batches.length + ')</option>' +
+  $('fBatch').innerHTML = `<option value="all">${t('allBatches')} (${DS.batches.length})</option>` +
     [...DS.batches].reverse().map(b => `<option value="${b.num}">${b.id} (${b.total})</option>`).join('');
   if (cur) $('fBatch').value = cur;
 }
 
 function jumpBatch(num) {
   $('fBatch').value = String(num);
+  $('fReview').value = 'all';
   switchTab('ex');
   applyFilter();
 }
 
+function startReviewPending() {
+  if (!DS) return;
+  $('fReview').value = 'pending';
+  switchTab('ex');
+  applyFilter();
+  if (FILTERED.length) openLb(0);
+}
+
+function openNextUnreviewed() {
+  if (!FILTERED.length) return;
+  const idx = FILTERED.findIndex(r => getReviewState(r).type === 'pending');
+  if (idx >= 0) openLb(idx);
+  else alert(t('allDoneMsg'));
+}
+
 function applyFilter() {
   if (!DS) return;
-  const fb = $('fBatch').value, fc = $('fClass').value, q = $('fSearch').value.trim().toLowerCase();
+  const fb = $('fBatch').value, fc = $('fClass').value, fr = $('fReview').value, q = $('fSearch').value.trim().toLowerCase();
   FILTERED = DS.records.filter(r => {
     if (fb !== 'all' && String(r.b) !== fb) return false;
     if (fc === 'pos' && r.bx.length === 0) return false;
     if (fc === 'bg' && r.bx.length > 0) return false;
     if (fc === 'multi' && r.bx.length < 2) return false;
-    if (fc === 'flagged') {
-      const batch = `batch_${String(r.b).padStart(4, '0')}`;
-      if (!QUEUE.some(x => x.batch === batch && x.file === r.f)) return false;
-    }
+    const st = getReviewState(r);
+    if (fr === 'pending' && st.type !== 'pending') return false;
+    if (fr === 'approved' && st.type !== 'approved') return false;
+    if (fr === 'flagged' && st.type !== 'flagged') return false;
     if (q && !r.f.toLowerCase().includes(q)) return false;
     return true;
   }).reverse();
@@ -591,42 +1112,56 @@ function pageNav(d) {
   window.scrollTo(0, 0);
 }
 
-const REASON_META = {
-  false_positive: { label: 'FALSE +VE', cls: 'bg-rose-600 text-white' },
-  missed_dolphin: { label: 'MISSED', cls: 'bg-rose-600 text-white' },
-  wrong_or_clipped: { label: 'CLIPPED', cls: 'bg-amber-600 text-white' },
-  apply_drawn_boxes: { label: 'DRAW BOX', cls: 'bg-indigo-600 text-white' }
-};
-
-function getFlagForRecord(r) {
-  const batch = `batch_${String(r.b).padStart(4, '0')}`;
-  return QUEUE.find(x => x.batch === batch && x.file === r.f) || null;
+function updateExplorerProgress() {
+  let app = 0, flg = 0;
+  FILTERED.forEach(r => {
+    const st = getReviewState(r);
+    if (st.type === 'flagged') flg++;
+    else if (st.type === 'approved') app++;
+  });
+  const tot = FILTERED.length;
+  const rev = app + flg;
+  $('progTitle').textContent = `${t('progLabel')}: ${rev} / ${tot}`;
+  $('progStats').textContent = `✓ ${app} ${t('approvedWord')} · ⚑ ${flg} ${t('flaggedWord')} · ○ ${tot - rev} ${t('pendingWord')}`;
+  $('progBarApp').style.width = tot ? `${(app / tot) * 100}%` : '0%';
+  $('progBarFlg').style.width = tot ? `${(flg / tot) * 100}%` : '0%';
 }
 
 function renderGrid() {
+  updateExplorerProgress();
   const max = Math.max(1, Math.ceil(FILTERED.length / PER_PAGE));
-  $('gridInfo').textContent = `${FILTERED.length.toLocaleString()} frames`;
+  $('gridInfo').textContent = `${FILTERED.length.toLocaleString()} ${t('framesUnit')}`;
   $('pageLbl').textContent = `${PAGE}/${max}`;
   const show = $('tBoxes').checked;
   const slice = FILTERED.slice((PAGE - 1) * PER_PAGE, PAGE * PER_PAGE);
   $('grid').innerHTML = slice.map((r, i) => {
     const idx = (PAGE - 1) * PER_PAGE + i;
-    const fl = getFlagForRecord(r);
-    const fm = fl ? (REASON_META[fl.reason] || { label: fl.reason.toUpperCase(), cls: 'bg-rose-600 text-white' }) : null;
+    const st = getReviewState(r);
+    let borderCls = 'border border-slate-200';
+    let footerCls = 'text-slate-700';
+    let statusBadge = '';
+    if (st.type === 'flagged') {
+      const fm = getReasonMeta(st.flag.reason);
+      borderCls = 'border-2 border-rose-500 ring-2 ring-rose-100';
+      footerCls = 'bg-rose-50 text-rose-900 font-semibold';
+      statusBadge = `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm ${fm.cls}">⚑ ${fm.label}</span>`;
+    } else if (st.type === 'approved') {
+      borderCls = 'border-2 border-emerald-500 ring-2 ring-emerald-50';
+      footerCls = 'bg-emerald-50/70 text-emerald-900 font-medium';
+      statusBadge = `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm bg-emerald-600 text-white">✓ ${t('tagApproved')}</span>`;
+    }
     const svg = show && r.bx.length
       ? `<svg viewBox="0 0 1920 1080" class="absolute inset-0 w-full h-full pointer-events-none">${r.bx.map(b => `<rect x="${(b[1] - b[3] / 2) * 1920}" y="${(b[2] - b[4] / 2) * 1080}" width="${b[3] * 1920}" height="${b[4] * 1080}" fill="none" stroke="#10b981" stroke-width="10"/>`).join('')}</svg>`
       : '';
-    return `<div onclick="openLb(${idx})" class="card-hover bg-white rounded-xl overflow-hidden cursor-pointer ${fl ? 'border-2 border-rose-500 ring-2 ring-rose-200' : 'border border-slate-200'}">
+    return `<div onclick="openLb(${idx})" class="card-hover bg-white rounded-xl overflow-hidden cursor-pointer ${borderCls}">
       <div class="relative aspect-video bg-slate-900">
         <img src="data:image/webp;base64,${r.t}" loading="lazy" class="w-full h-full object-cover" />
         ${svg}
         <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] mono">b${String(r.b).padStart(4, '0')}</span>
         <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${r.bx.length ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-white'}">${r.bx.length ? r.bx.length + 'bx' : 'BG'}</span>
-        ${fm ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm ${fm.cls}">⚑ ${fm.label}</span>` : ''}
+        ${statusBadge}
       </div>
-      <div class="px-2 py-1.5 text-[11px] mono truncate flex items-center justify-between gap-1 ${fl ? 'bg-rose-50 text-rose-900 font-semibold' : 'text-slate-700'}">
-        <span class="truncate">${r.f}</span>
-      </div>
+      <div class="px-2 py-1.5 text-[11px] mono truncate ${footerCls}">${r.f}</div>
     </div>`;
   }).join('');
 }
@@ -672,112 +1207,257 @@ async function fetchFullGDriveImage(r) {
   return p;
 }
 
+function renderLbStatusUI() {
+  const r = FILTERED[LB_IDX];
+  if (!r) return;
+  const st = getReviewState(r);
+  const pill = $('lbReviewPill');
+  const card = $('reviewStatusCard');
+  const title = $('reviewStatusTitle');
+  const sub = $('reviewStatusSub');
+  const clr = $('btnClearReview');
+  clr.textContent = t('clearStatus');
+
+  if (st.type === 'approved') {
+    pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0';
+    pill.textContent = t('pillApproved');
+    card.className = 'rounded-xl p-3 border bg-emerald-950/70 border-emerald-600/60 text-emerald-100 text-xs';
+    title.textContent = t('statusApprovedTitle');
+    sub.textContent = t('statusApprovedSub');
+    clr.classList.remove('hidden');
+  } else if (st.type === 'flagged') {
+    const fm = getReasonMeta(st.flag.reason);
+    pill.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${fm.cls}`;
+    pill.textContent = `⚑ ${fm.label}`;
+    card.className = 'rounded-xl p-3 border bg-rose-950/70 border-rose-600/60 text-rose-100 text-xs';
+    title.textContent = `${t('statusFlaggedTitle')} (${fm.label})`;
+    sub.textContent = st.flag.note ? `${t('statusFlaggedSub')} Note: ${st.flag.note}` : t('statusFlaggedSub');
+    clr.classList.remove('hidden');
+  } else {
+    pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200 shrink-0';
+    pill.textContent = t('pillPending');
+    card.className = 'rounded-xl p-3 border bg-slate-800/70 border-slate-700 text-slate-200 text-xs';
+    title.textContent = t('statusPendingTitle');
+    sub.textContent = t('statusPendingSub');
+    clr.classList.add('hidden');
+  }
+}
+
+function renderFilmstrip() {
+  const start = Math.max(0, LB_IDX - 4);
+  const end = Math.min(FILTERED.length - 1, LB_IDX + 4);
+  let out = '';
+  for (let i = start; i <= end; i++) {
+    const item = FILTERED[i];
+    const st = getReviewState(item);
+    const active = i === LB_IDX;
+    const dot = st.type === 'approved' ? '<span class="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-slate-900"></span>'
+      : st.type === 'flagged' ? '<span class="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border border-slate-900"></span>' : '';
+    out += `<button onclick="openLb(${i})" class="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 border-2 transition ${active ? 'border-sky-400 scale-105 shadow-lg' : 'border-slate-700 opacity-70 hover:opacity-100'}">
+      <img src="data:image/webp;base64,${item.t}" class="w-full h-full object-cover" />
+      ${dot}
+      <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] mono px-1 truncate">${item.f.replace(/^b\d+_/, '')}</span>
+    </button>`;
+  }
+  $('filmstrip').innerHTML = out;
+}
+
 async function openLb(idx) {
+  if (idx < 0 || idx >= FILTERED.length) return;
   LB_IDX = idx;
   const r = FILTERED[idx];
-  if (!r) return;
   const b = BATCH_MAP[r.b] || {};
   LB_BOXES = r.bx.map(x => [...x]);
-  ZOOMED = false;
-  DRAWING = false;
+  ZOOM_LVL = 1;
+  PAN_X = 0; PAN_Y = 0;
+  DRAWING = false; DRAG_START = null; DRAG_CUR = null;
+  $('btnD').className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700';
+  $('lbStage').classList.remove('draw-cursor');
   $('lb').classList.remove('hidden');
   $('lbBatch').textContent = b.id || `batch_${String(r.b).padStart(4, '0')}`;
   $('lbFile').textContent = r.f;
-  $('lbRes').textContent = 'Streaming full 1920×1080 directly from GDrive…';
+  $('lbPosCounter').textContent = `${idx + 1} / ${FILTERED.length}`;
+  $('lbRes').textContent = '1920×1080…';
   $('lbImg').src = 'data:image/webp;base64,' + r.t;
   $('lbGdrive').href = `https://drive.google.com/drive/folders/${b.images || ''}`;
   $('lbFolderImg').href = `https://drive.google.com/drive/folders/${b.images || ''}`;
   $('lbFolderLbl').href = `https://drive.google.com/drive/folders/${b.labels || ''}`;
+  $('btnPrevFloat').disabled = idx <= 0;
+  $('btnNextFloat').disabled = idx >= FILTERED.length - 1;
   const existingFlag = getFlagForRecord(r);
   $('flagNote').value = existingFlag ? (existingFlag.note || '') : '';
-  $('flagMsg').textContent = existingFlag ? `Flagged: ${existingFlag.reason}` : '';
-  $('btnUnflag').classList.toggle('hidden', !existingFlag);
+  $('flagMsg').textContent = '';
+
   applyZoom();
   renderLbBoxes();
+  renderLbStatusUI();
+  renderFilmstrip();
 
   const full = await fetchFullGDriveImage(r);
   if (LB_IDX === idx && full) {
     $('lbImg').src = full.blobUrl;
-    $('lbRes').textContent = `Original 1920×1080 GDrive (${Math.round(full.size / 1024)} KB)`;
+    $('lbRes').textContent = `1920×1080 (${Math.round(full.size / 1024)} KB)`;
     $('lbGdrive').href = full.driveUrl;
   } else if (LB_IDX === idx) {
-    $('lbRes').textContent = 'Preview (check Drive permissions)';
+    $('lbRes').textContent = 'Preview';
   }
 
-  // Background prefetch next & previous full-size 1920x1080 JPEGs
+  // Prefetch neighbors
   if (FILTERED[idx + 1]) fetchFullGDriveImage(FILTERED[idx + 1]);
   if (FILTERED[idx - 1]) fetchFullGDriveImage(FILTERED[idx - 1]);
+  if (FILTERED[idx + 2]) fetchFullGDriveImage(FILTERED[idx + 2]);
 }
 
-function closeLb() { $('lb').classList.add('hidden'); LB_IDX = -1; }
-function lbStep(d) { const n = LB_IDX + d; if (n >= 0 && n < FILTERED.length) openLb(n); }
-function toggleLbBox() { SHOW_BOX = !SHOW_BOX; $('btnB').className = 'px-2.5 py-1 rounded font-semibold ' + (SHOW_BOX ? 'bg-emerald-600' : 'bg-slate-800'); renderLbBoxes(); }
-function toggleZoom() { ZOOMED = !ZOOMED; $('btnZ').className = 'px-2.5 py-1 rounded ' + (ZOOMED ? 'bg-sky-600 font-semibold' : 'bg-slate-800'); applyZoom(); }
-function toggleDraw() { DRAWING = !DRAWING; $('btnD').className = 'px-2.5 py-1 rounded ' + (DRAWING ? 'bg-amber-600 font-semibold' : 'bg-slate-800'); $('lbStage').classList.toggle('draw-cursor', DRAWING); }
+function closeLb() { $('lb').classList.add('hidden'); LB_IDX = -1; renderGrid(); updateGlobalKPIs(); renderLedger(); }
+
+function lbStep(d) {
+  let n = LB_IDX + d;
+  if ($('chkSkipRev').checked) {
+    while (n >= 0 && n < FILTERED.length && getReviewState(FILTERED[n]).type !== 'pending') n += d;
+  }
+  if (n >= 0 && n < FILTERED.length) openLb(n);
+}
+
+function toggleLbBox() {
+  SHOW_BOX = !SHOW_BOX;
+  $('btnB').className = 'px-2.5 py-1.5 rounded-lg font-semibold ' + (SHOW_BOX ? 'bg-emerald-600' : 'bg-slate-800 hover:bg-slate-700');
+  renderLbBoxes();
+}
+
+function cycleZoom() {
+  const levels = [1, 2, 3, 4];
+  ZOOM_LVL = levels[(levels.indexOf(ZOOM_LVL) + 1) % levels.length];
+  if (ZOOM_LVL === 1) { PAN_X = 0; PAN_Y = 0; }
+  applyZoom();
+}
+
+function toggleEnhance() {
+  ENHANCE = !ENHANCE;
+  $('lbImg').classList.toggle('enhance-on', ENHANCE);
+  $('btnE').className = 'px-2.5 py-1.5 rounded-lg ' + (ENHANCE ? 'bg-sky-600 font-semibold' : 'bg-slate-800 hover:bg-slate-700');
+}
+
+function toggleDraw() {
+  DRAWING = !DRAWING;
+  $('btnD').className = 'px-2.5 py-1.5 rounded-lg ' + (DRAWING ? 'bg-amber-600 font-semibold' : 'bg-slate-800 hover:bg-slate-700');
+  $('lbStage').classList.toggle('draw-cursor', DRAWING);
+}
+
 function resetBoxes() { if (LB_IDX < 0) return; LB_BOXES = FILTERED[LB_IDX].bx.map(x => [...x]); renderLbBoxes(); }
 
 function applyZoom() {
+  $('btnZ').innerHTML = `${ZOOM_LVL}× <span class="kbd">Z</span>`;
+  $('btnZ').className = 'px-2.5 py-1.5 rounded-lg ' + (ZOOM_LVL > 1 ? 'bg-sky-600 font-semibold' : 'bg-slate-800 hover:bg-slate-700');
   let ox = 50, oy = 50;
-  if (ZOOMED && LB_BOXES.length) { ox = LB_BOXES[0][1] * 100; oy = LB_BOXES[0][2] * 100; }
-  const tf = ZOOMED ? 'scale(3)' : 'scale(1)';
+  if (ZOOM_LVL > 1 && LB_BOXES.length) { ox = LB_BOXES[0][1] * 100; oy = LB_BOXES[0][2] * 100; }
+  const tf = `translate(${PAN_X}px, ${PAN_Y}px) scale(${ZOOM_LVL})`;
   [$('lbImg'), $('lbSvg')].forEach(el => { el.style.transformOrigin = `${ox}% ${oy}%`; el.style.transform = tf; });
+  $('lbStage').classList.toggle('pan-cursor', ZOOM_LVL > 1 && !DRAWING);
 }
 
 function renderLbBoxes() {
-  $('lbSvg').innerHTML = SHOW_BOX ? LB_BOXES.map((b, i) => {
+  let svgHtml = SHOW_BOX ? LB_BOXES.map((b, i) => {
     const x = (b[1] - b[3] / 2) * 1920, y = (b[2] - b[4] / 2) * 1080, w = b[3] * 1920, h = b[4] * 1080;
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#10b981" stroke-width="4"/><text x="${x}" y="${Math.max(26, y - 8)}" fill="#10b981" font-size="24" font-weight="bold">Dolphin #${i + 1}</text>`;
   }).join('') : '';
+  if (DRAG_START && DRAG_CUR) {
+    const x = Math.min(DRAG_START[0], DRAG_CUR[0]) * 1920;
+    const y = Math.min(DRAG_START[1], DRAG_CUR[1]) * 1080;
+    const w = Math.abs(DRAG_CUR[0] - DRAG_START[0]) * 1920;
+    const h = Math.abs(DRAG_CUR[1] - DRAG_START[1]) * 1080;
+    svgHtml += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="4" stroke-dasharray="10 6"/>`;
+  }
+  $('lbSvg').innerHTML = svgHtml;
   $('lbBoxList').innerHTML = LB_BOXES.length
-    ? LB_BOXES.map((b, i) => `<div class="flex justify-between items-center bg-slate-800 px-2 py-1 rounded mono text-[11px]"><span>#${i + 1}: ${b[1].toFixed(3)}, ${b[2].toFixed(3)}</span><button onclick="LB_BOXES.splice(${i},1);renderLbBoxes()" class="text-rose-400">Del</button></div>`).join('')
+    ? LB_BOXES.map((b, i) => `<div class="flex justify-between items-center bg-slate-800 px-2.5 py-1.5 rounded-lg mono text-[11px]"><span>#${i + 1}: ${b[1].toFixed(3)}, ${b[2].toFixed(3)} (${(b[3]*100).toFixed(1)}%)</span><button onclick="LB_BOXES.splice(${i},1);renderLbBoxes()" class="text-rose-400 hover:text-rose-300 font-semibold">Del</button></div>`).join('')
     : '<p class="text-slate-500">Background (0 boxes)</p>';
   $('lbYolo').textContent = LB_BOXES.map(b => `0 ${b[1].toFixed(6)} ${b[2].toFixed(6)} ${b[3].toFixed(6)} ${b[4].toFixed(6)}`).join('\n') || '(empty background)';
 }
 
-$('lbStage').addEventListener('mousedown', e => {
-  if (!DRAWING) return;
-  const rect = $('lbStage').getBoundingClientRect();
-  DRAG_START = [(e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height];
-});
-$('lbStage').addEventListener('mouseup', e => {
-  if (!DRAWING || !DRAG_START) return;
-  const rect = $('lbStage').getBoundingClientRect();
-  const x2 = (e.clientX - rect.left) / rect.width, y2 = (e.clientY - rect.top) / rect.height;
-  const [x1, y1] = DRAG_START;
-  DRAG_START = null;
-  const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
-  if (w > 0.005 && h > 0.005) {
-    LB_BOXES.push([0, (x1 + x2) / 2, (y1 + y2) / 2, w, h]);
-    renderLbBoxes();
-  }
-});
-
-function copyYolo() { navigator.clipboard.writeText($('lbYolo').textContent); }
-function updateQBadge() { $('qBadge').textContent = QUEUE.length; localStorage.setItem('yolo26_queue_v1', JSON.stringify(QUEUE)); }
-function clearQueue() {
-  QUEUE = [];
-  updateQBadge();
-  $('qPreview').textContent = buildQueueMd();
-  if ($('fClass').value === 'flagged') applyFilter();
-  else renderGrid();
+function clientToImageNorm(e) {
+  const rect = $('lbImg').getBoundingClientRect();
+  return [
+    Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
+    Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
+  ];
 }
 
-async function unflagCurrent() {
+$('lbStage').addEventListener('mousedown', e => {
+  if (DRAWING) {
+    DRAG_START = clientToImageNorm(e);
+    DRAG_CUR = DRAG_START;
+    renderLbBoxes();
+  } else if (ZOOM_LVL > 1) {
+    PANNING = true;
+    PAN_START = [e.clientX - PAN_X, e.clientY - PAN_Y];
+  }
+});
+window.addEventListener('mousemove', e => {
+  if (DRAWING && DRAG_START) {
+    DRAG_CUR = clientToImageNorm(e);
+    renderLbBoxes();
+  } else if (PANNING && PAN_START) {
+    PAN_X = e.clientX - PAN_START[0];
+    PAN_Y = e.clientY - PAN_START[1];
+    applyZoom();
+  }
+});
+window.addEventListener('mouseup', e => {
+  if (DRAWING && DRAG_START) {
+    const [x2, y2] = clientToImageNorm(e);
+    const [x1, y1] = DRAG_START;
+    DRAG_START = null; DRAG_CUR = null;
+    const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
+    if (w > 0.005 && h > 0.005) LB_BOXES.push([0, (x1 + x2) / 2, (y1 + y2) / 2, w, h]);
+    renderLbBoxes();
+  }
+  PANNING = false; PAN_START = null;
+});
+
+function saveWorkflowPrefs() {
+  PREFS.autoNext = $('chkAutoNext').checked;
+  PREFS.skipRev = $('chkSkipRev').checked;
+  localStorage.setItem('yolo26_prefs_v2', JSON.stringify(PREFS));
+}
+
+function approveCurrent() {
   const r = FILTERED[LB_IDX];
   if (!r) return;
   const batch = `batch_${String(r.b).padStart(4, '0')}`;
-  QUEUE = QUEUE.filter(x => !(x.batch === batch && x.file === r.f));
-  updateQBadge();
-  $('btnUnflag').classList.add('hidden');
-  if ($('fClass').value === 'flagged') applyFilter();
-  else renderGrid();
-  try {
-    await pushQueueToDrive();
-    $('flagMsg').textContent = 'Flag removed & synced to Google Drive.';
-  } catch (e) {
-    $('flagMsg').textContent = 'Removed locally (' + e.message + ')';
+  const wasFlagged = QUEUE.some(x => x.batch === batch && x.file === r.f);
+  if (wasFlagged) {
+    QUEUE = QUEUE.filter(x => !(x.batch === batch && x.file === r.f));
+    updateQBadge();
+    pushQueueToDrive().catch(() => {});
   }
+  APPROVED[recKey(r)] = new Date().toISOString();
+  scheduleSaveApprovalsToDrive();
+  renderLbStatusUI();
+  renderFilmstrip();
+  updateGlobalKPIs();
+  if ($('chkAutoNext').checked) setTimeout(() => lbStep(1), 120);
 }
+
+async function clearCurrentReview() {
+  const r = FILTERED[LB_IDX];
+  if (!r) return;
+  const batch = `batch_${String(r.b).padStart(4, '0')}`;
+  delete APPROVED[recKey(r)];
+  scheduleSaveApprovalsToDrive();
+  const hadFlag = QUEUE.some(x => x.batch === batch && x.file === r.f);
+  if (hadFlag) {
+    QUEUE = QUEUE.filter(x => !(x.batch === batch && x.file === r.f));
+    updateQBadge();
+    try { await pushQueueToDrive(); } catch (_) {}
+  }
+  renderLbStatusUI();
+  renderFilmstrip();
+  updateGlobalKPIs();
+}
+
+function copyYolo() { navigator.clipboard.writeText($('lbYolo').textContent); }
+function updateQBadge() { $('qBadge').textContent = QUEUE.length; localStorage.setItem('yolo26_queue_v1', JSON.stringify(QUEUE)); }
+function clearQueue() { QUEUE = []; updateQBadge(); $('qPreview').textContent = buildQueueMd(); renderGrid(); updateGlobalKPIs(); }
 
 function buildQueueMd() {
   const lines = [
@@ -796,7 +1476,7 @@ function buildQueueMd() {
 
 async function pushQueueToDrive() {
   if (!hasValidToken()) {
-    $('flagMsg').textContent = 'Sign in with Google (OAuth Client ID) to write bb_review_queue.md directly to Drive.';
+    $('flagMsg').textContent = 'Sign in with Google to write bb_review_queue.md directly to Drive.';
     return;
   }
   const md = buildQueueMd();
@@ -805,38 +1485,53 @@ async function pushQueueToDrive() {
     headers: { 'Content-Type': 'text/plain; charset=UTF-8' },
     body: md
   });
-  $('flagMsg').textContent = 'Saved directly to bb_review_queue.md on Google Drive!';
+  $('flagMsg').textContent = 'Saved directly to bb_review_queue.md on Google Drive ✓';
 }
 
 async function flagFrame(reason) {
   const r = FILTERED[LB_IDX];
   if (!r) return;
   const batch = `batch_${String(r.b).padStart(4, '0')}`;
+  if (APPROVED[recKey(r)]) {
+    delete APPROVED[recKey(r)];
+    scheduleSaveApprovalsToDrive();
+  }
   QUEUE = QUEUE.filter(x => !(x.batch === batch && x.file === r.f));
   QUEUE.push({ batch, file: r.f, stem: r.s, reason, note: $('flagNote').value.trim(), yolo: $('lbYolo').textContent.replace(/\n/g, ' ; ') });
   updateQBadge();
-  $('btnUnflag').classList.remove('hidden');
-  renderGrid();
-  $('flagMsg').textContent = 'Saving directly to Google Drive…';
+  renderLbStatusUI();
+  renderFilmstrip();
+  updateGlobalKPIs();
+  $('flagMsg').textContent = 'Saving to Google Drive…';
   try {
     await pushQueueToDrive();
   } catch (e) {
     $('flagMsg').textContent = 'Queued locally (' + e.message + ')';
   }
+  if ($('chkAutoNext').checked) setTimeout(() => lbStep(1), 160);
 }
 
 document.addEventListener('keydown', e => {
   if (LB_IDX < 0 || ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
   if (e.key === 'Escape') closeLb();
   else if (e.key === 'ArrowLeft') lbStep(-1);
   else if (e.key === 'ArrowRight') lbStep(1);
-  else if (e.key.toLowerCase() === 'b') toggleLbBox();
-  else if (e.key.toLowerCase() === 'z') toggleZoom();
-  else if (e.key.toLowerCase() === 'd') toggleDraw();
+  else if (k === 'a') approveCurrent();
+  else if (k === '1') flagFrame('missed_dolphin');
+  else if (k === '2') flagFrame('wrong_or_clipped');
+  else if (k === '3') flagFrame('false_positive');
+  else if (k === '4') flagFrame('apply_drawn_boxes');
+  else if (k === 'b') toggleLbBox();
+  else if (k === 'z') cycleZoom();
+  else if (k === 'e') toggleEnhance();
+  else if (k === 'd') toggleDraw();
 });
 
+$('chkAutoNext').checked = Boolean(PREFS.autoNext);
+$('chkSkipRev').checked = Boolean(PREFS.skipRev);
 updateQBadge();
-updateAuthUI();
+applyLang();
 if (canCallDrive()) syncAll(true);
 setInterval(syncStatus, 30000);
 </script>
