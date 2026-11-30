@@ -153,6 +153,7 @@
           <option value="pos">Positive Dolphins</option>
           <option value="bg">Hard-Negative Backgrounds</option>
           <option value="multi">Multi-Dolphin Pods</option>
+          <option value="flagged">Flagged in Queue</option>
         </select>
         <input id="fSearch" oninput="applyFilter()" placeholder="Search filename (e.g. c17_f0594)…" class="px-2.5 py-1.5 rounded-lg border border-slate-200 w-60" />
         <label class="inline-flex items-center gap-1.5 ml-1">
@@ -204,7 +205,10 @@
           <div id="lbBoxList" class="space-y-1.5"></div>
         </div>
         <div class="space-y-2">
-          <div class="font-bold text-slate-300">1-CLICK FLAG FOR NEXT LLM BATCH</div>
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-300">1-CLICK FLAG FOR NEXT LLM BATCH</span>
+            <button id="btnUnflag" onclick="unflagCurrent()" class="hidden text-[11px] px-2 py-0.5 rounded bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-700">Unflag</button>
+          </div>
           <input id="flagNote" placeholder="Optional note (e.g. missed calf on left)…" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-white" />
           <div class="grid grid-cols-2 gap-1.5">
             <button onclick="flagFrame('missed_dolphin')" class="py-1.5 rounded bg-rose-600 hover:bg-rose-500 font-semibold">Missed Dolphin</button>
@@ -489,10 +493,40 @@ async function syncDataset() {
   }
 }
 
+async function syncQueueFromDrive() {
+  if (!canCallDrive()) return;
+  try {
+    const r = await driveFetch(`${DRIVE_API}/files/${REVIEW_QUEUE_FILE_ID}?alt=media`);
+    const md = await r.text();
+    const lines = md.split(/\r?\n/);
+    const parsed = [];
+    let cur = null;
+    for (const line of lines) {
+      const m = line.match(/^- \[ \] \*\*(batch_\d+)\/([^\*]+)\*\* — `([^`]+)`(?: \((.*)\))?$/);
+      if (m) {
+        cur = { batch: m[1], file: m[2].trim(), stem: m[2].trim().replace(/\.[^.]+$/, ''), reason: m[3].trim(), note: (m[4] || '').trim(), yolo: '' };
+        parsed.push(cur);
+      } else if (cur && line.includes('Proposed Manual YOLO:')) {
+        const ym = line.match(/`([^`]*)`/);
+        if (ym) cur.yolo = ym[1];
+      }
+    }
+    if (parsed.length || md.includes('Pending Items:** 0')) {
+      const merged = new Map();
+      parsed.forEach(x => merged.set(x.batch + '|' + x.file, x));
+      QUEUE.forEach(x => merged.set(x.batch + '|' + x.file, x));
+      QUEUE = Array.from(merged.values());
+      updateQBadge();
+      if (DS) renderGrid();
+    }
+  } catch (_) {}
+}
+
 function syncAll() {
   updateAuthUI();
   if (!canCallDrive()) return;
   syncStatus();
+  syncQueueFromDrive();
   syncDataset();
 }
 
@@ -539,6 +573,10 @@ function applyFilter() {
     if (fc === 'pos' && r.bx.length === 0) return false;
     if (fc === 'bg' && r.bx.length > 0) return false;
     if (fc === 'multi' && r.bx.length < 2) return false;
+    if (fc === 'flagged') {
+      const batch = `batch_${String(r.b).padStart(4, '0')}`;
+      if (!QUEUE.some(x => x.batch === batch && x.file === r.f)) return false;
+    }
     if (q && !r.f.toLowerCase().includes(q)) return false;
     return true;
   }).reverse();
@@ -553,6 +591,18 @@ function pageNav(d) {
   window.scrollTo(0, 0);
 }
 
+const REASON_META = {
+  false_positive: { label: 'FALSE +VE', cls: 'bg-rose-600 text-white' },
+  missed_dolphin: { label: 'MISSED', cls: 'bg-rose-600 text-white' },
+  wrong_or_clipped: { label: 'CLIPPED', cls: 'bg-amber-600 text-white' },
+  apply_drawn_boxes: { label: 'DRAW BOX', cls: 'bg-indigo-600 text-white' }
+};
+
+function getFlagForRecord(r) {
+  const batch = `batch_${String(r.b).padStart(4, '0')}`;
+  return QUEUE.find(x => x.batch === batch && x.file === r.f) || null;
+}
+
 function renderGrid() {
   const max = Math.max(1, Math.ceil(FILTERED.length / PER_PAGE));
   $('gridInfo').textContent = `${FILTERED.length.toLocaleString()} frames`;
@@ -561,17 +611,22 @@ function renderGrid() {
   const slice = FILTERED.slice((PAGE - 1) * PER_PAGE, PAGE * PER_PAGE);
   $('grid').innerHTML = slice.map((r, i) => {
     const idx = (PAGE - 1) * PER_PAGE + i;
+    const fl = getFlagForRecord(r);
+    const fm = fl ? (REASON_META[fl.reason] || { label: fl.reason.toUpperCase(), cls: 'bg-rose-600 text-white' }) : null;
     const svg = show && r.bx.length
       ? `<svg viewBox="0 0 1920 1080" class="absolute inset-0 w-full h-full pointer-events-none">${r.bx.map(b => `<rect x="${(b[1] - b[3] / 2) * 1920}" y="${(b[2] - b[4] / 2) * 1080}" width="${b[3] * 1920}" height="${b[4] * 1080}" fill="none" stroke="#10b981" stroke-width="10"/>`).join('')}</svg>`
       : '';
-    return `<div onclick="openLb(${idx})" class="card-hover bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer">
+    return `<div onclick="openLb(${idx})" class="card-hover bg-white rounded-xl overflow-hidden cursor-pointer ${fl ? 'border-2 border-rose-500 ring-2 ring-rose-200' : 'border border-slate-200'}">
       <div class="relative aspect-video bg-slate-900">
         <img src="data:image/webp;base64,${r.t}" loading="lazy" class="w-full h-full object-cover" />
         ${svg}
         <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] mono">b${String(r.b).padStart(4, '0')}</span>
         <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${r.bx.length ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-white'}">${r.bx.length ? r.bx.length + 'bx' : 'BG'}</span>
+        ${fm ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm ${fm.cls}">⚑ ${fm.label}</span>` : ''}
       </div>
-      <div class="px-2 py-1.5 text-[11px] mono truncate text-slate-700">${r.f}</div>
+      <div class="px-2 py-1.5 text-[11px] mono truncate flex items-center justify-between gap-1 ${fl ? 'bg-rose-50 text-rose-900 font-semibold' : 'text-slate-700'}">
+        <span class="truncate">${r.f}</span>
+      </div>
     </div>`;
   }).join('');
 }
@@ -633,8 +688,10 @@ async function openLb(idx) {
   $('lbGdrive').href = `https://drive.google.com/drive/folders/${b.images || ''}`;
   $('lbFolderImg').href = `https://drive.google.com/drive/folders/${b.images || ''}`;
   $('lbFolderLbl').href = `https://drive.google.com/drive/folders/${b.labels || ''}`;
-  $('flagNote').value = '';
-  $('flagMsg').textContent = '';
+  const existingFlag = getFlagForRecord(r);
+  $('flagNote').value = existingFlag ? (existingFlag.note || '') : '';
+  $('flagMsg').textContent = existingFlag ? `Flagged: ${existingFlag.reason}` : '';
+  $('btnUnflag').classList.toggle('hidden', !existingFlag);
   applyZoom();
   renderLbBoxes();
 
@@ -697,7 +754,30 @@ $('lbStage').addEventListener('mouseup', e => {
 
 function copyYolo() { navigator.clipboard.writeText($('lbYolo').textContent); }
 function updateQBadge() { $('qBadge').textContent = QUEUE.length; localStorage.setItem('yolo26_queue_v1', JSON.stringify(QUEUE)); }
-function clearQueue() { QUEUE = []; updateQBadge(); $('qPreview').textContent = buildQueueMd(); }
+function clearQueue() {
+  QUEUE = [];
+  updateQBadge();
+  $('qPreview').textContent = buildQueueMd();
+  if ($('fClass').value === 'flagged') applyFilter();
+  else renderGrid();
+}
+
+async function unflagCurrent() {
+  const r = FILTERED[LB_IDX];
+  if (!r) return;
+  const batch = `batch_${String(r.b).padStart(4, '0')}`;
+  QUEUE = QUEUE.filter(x => !(x.batch === batch && x.file === r.f));
+  updateQBadge();
+  $('btnUnflag').classList.add('hidden');
+  if ($('fClass').value === 'flagged') applyFilter();
+  else renderGrid();
+  try {
+    await pushQueueToDrive();
+    $('flagMsg').textContent = 'Flag removed & synced to Google Drive.';
+  } catch (e) {
+    $('flagMsg').textContent = 'Removed locally (' + e.message + ')';
+  }
+}
 
 function buildQueueMd() {
   const lines = [
@@ -735,6 +815,8 @@ async function flagFrame(reason) {
   QUEUE = QUEUE.filter(x => !(x.batch === batch && x.file === r.f));
   QUEUE.push({ batch, file: r.f, stem: r.s, reason, note: $('flagNote').value.trim(), yolo: $('lbYolo').textContent.replace(/\n/g, ' ; ') });
   updateQBadge();
+  $('btnUnflag').classList.remove('hidden');
+  renderGrid();
   $('flagMsg').textContent = 'Saving directly to Google Drive…';
   try {
     await pushQueueToDrive();
