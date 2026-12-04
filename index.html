@@ -462,8 +462,8 @@ let CFG = {
   folderId: localStorage.getItem('yolo26_gd_folder_id') || DEFAULT_FOLDER_ID
 };
 
-let ACCESS_TOKEN = sessionStorage.getItem('yolo26_gd_token') || '';
-let TOKEN_EXP = Number(sessionStorage.getItem('yolo26_gd_token_exp') || '0');
+let ACCESS_TOKEN = localStorage.getItem('yolo26_gd_token') || '';
+let TOKEN_EXP = Number(localStorage.getItem('yolo26_gd_token_exp') || '0');
 let TOKEN_CLIENT = null;
 let APPROVALS_FILE_ID = localStorage.getItem('yolo26_approvals_file_id') || '';
 
@@ -820,7 +820,7 @@ function handleSignInClick() {
   requestGoogleSignIn();
 }
 
-function requestGoogleSignIn() {
+function requestGoogleSignIn(forceConsent = false) {
   if (!window.google || !google.accounts || !google.accounts.oauth2) {
     $('bannerMsg').textContent = 'Google Identity Services is loading… try again in 2 seconds.';
     return;
@@ -828,17 +828,25 @@ function requestGoogleSignIn() {
   TOKEN_CLIENT = google.accounts.oauth2.initTokenClient({
     client_id: CFG.clientId,
     scope: 'https://www.googleapis.com/auth/drive',
+    hint: 'ywhenry@gmail.com',
     callback: (resp) => {
-      if (resp.error) { $('bannerMsg').textContent = 'Google Sign-In error: ' + resp.error; return; }
+      if (resp.error) {
+        if (!forceConsent && ['consent_required', 'interaction_required', 'login_required'].includes(resp.error)) {
+          requestGoogleSignIn(true);
+          return;
+        }
+        $('bannerMsg').textContent = 'Google Sign-In error: ' + resp.error;
+        return;
+      }
       ACCESS_TOKEN = resp.access_token;
       TOKEN_EXP = Date.now() + (Number(resp.expires_in || 3500) * 1000);
-      sessionStorage.setItem('yolo26_gd_token', ACCESS_TOKEN);
-      sessionStorage.setItem('yolo26_gd_token_exp', String(TOKEN_EXP));
+      localStorage.setItem('yolo26_gd_token', ACCESS_TOKEN);
+      localStorage.setItem('yolo26_gd_token_exp', String(TOKEN_EXP));
       updateAuthUI();
       syncAll(true);
     }
   });
-  TOKEN_CLIENT.requestAccessToken({ prompt: hasValidToken() ? '' : 'consent' });
+  TOKEN_CLIENT.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
 }
 
 function updateAuthUI() {
@@ -868,7 +876,8 @@ async function driveFetch(url, opts = {}) {
   const r = await fetch(finalUrl, { ...opts, headers });
   if (r.status === 401 && hasValidToken()) {
     ACCESS_TOKEN = '';
-    sessionStorage.removeItem('yolo26_gd_token');
+    localStorage.removeItem('yolo26_gd_token');
+    localStorage.removeItem('yolo26_gd_token_exp');
     updateAuthUI();
     throw new Error('Google session expired — click Sign in with Google');
   }
