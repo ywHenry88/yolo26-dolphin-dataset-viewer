@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YOLO26 Chinese White Dolphin Dataset Portal — v3.3</title>
+  <title>YOLO26 Chinese White Dolphin Dataset Portal — v3.4</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,13 +37,13 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 data-i18n="appTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">YOLO26 Chinese White Dolphin Dataset</h1>
-            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v3.3</span>
+            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v3.4</span>
             <span id="statusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
               <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
               <span id="statusText">Not Connected</span>
             </span>
           </div>
-          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v3.3 · Direct Google Drive API v3 · Multi-Platform Boat, Drone &amp; Survey QA Portal</p>
+          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v3.4 · Direct Google Drive API v3 · Multi-Platform Boat, Drone &amp; Survey QA Portal</p>
         </div>
       </div>
 
@@ -52,6 +52,7 @@
         <button id="tabOv" onclick="switchTab('ov')" class="px-3.5 py-1.5 rounded-lg seg-active"><span data-i18n="tabOv">Overview &amp; Ledger</span></button>
         <button id="tabEx" onclick="switchTab('ex')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900"><span data-i18n="tabEx">BBox Explorer</span> (<span id="navCnt">0</span>)</button>
         <button id="tabAn" onclick="switchTab('an')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900"><span data-i18n="tabAn">Analytics &amp; Export</span></button>
+        <button id="tabFl" onclick="switchTab('fl')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">📁 <span>Processed Files</span> (<span id="navFileCnt">0</span>)</button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0 text-xs">
@@ -77,6 +78,7 @@
       <button id="tabOvM" onclick="switchTab('ov')" class="flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200"><span data-i18n="tabOv">Overview &amp; Ledger</span></button>
       <button id="tabExM" onclick="switchTab('ex')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"><span data-i18n="tabEx">BBox Explorer</span></button>
       <button id="tabAnM" onclick="switchTab('an')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"><span data-i18n="tabAn">Analytics &amp; Export</span></button>
+      <button id="tabFlM" onclick="switchTab('fl')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">📁 Files</button>
     </div>
   </header>
 
@@ -427,6 +429,43 @@
         <div id="anRecentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
       </div>
     </section>
+
+    <!-- ==================== TAB 4: PROCESSED FILES DIRECTORY TREE ==================== -->
+    <section id="secFl" class="hidden space-y-4">
+      <!-- Top Summary KPIs -->
+      <div id="flSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+
+      <!-- Tree Controls Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 font-semibold gap-0.5">
+            <button id="flModeSource" onclick="setFileTreeMode('source')" class="px-3 py-1 rounded-lg seg-active">📂 Source Footage Tree</button>
+            <button id="flModeBatch" onclick="setFileTreeMode('batch')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900">🗂 Hosted Batches (unzipped_batches/)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="flSearch" oninput="renderFileTree()" placeholder="Filter folder, clip, filename, or batch…" class="px-2.5 py-1.5 rounded-lg border border-slate-200 w-60" />
+            <select id="flPlat" onchange="renderFileTree()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
+              <option value="all">All Platforms</option>
+              <option value="boat">🚤 Boat &amp; DSLR</option>
+              <option value="drone">🚁 Drone</option>
+              <option value="survey">🛩 Survey 90m</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-rose-200 bg-rose-50/60 text-rose-800 font-semibold cursor-pointer select-none">
+              <input id="flTinyOnly" type="checkbox" onchange="renderFileTree()" class="rounded text-rose-600" />
+              <span>🔴 Tiny (&lt;48px) Only</span>
+            </label>
+            <button onclick="toggleAllTreeNodes(true)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold">Expand All</button>
+            <button onclick="toggleAllTreeNodes(false)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold">Collapse All</button>
+          </div>
+        </div>
+        <div id="flTreeStatus" class="text-[11px] text-slate-500"></div>
+      </div>
+
+      <!-- Directory Tree Container -->
+      <div id="flTreeBody" class="bg-white rounded-2xl border border-slate-200 p-4 text-xs space-y-2">
+        <div class="py-10 text-center text-slate-400">Connect Google Drive above to load processed files directory tree.</div>
+      </div>
+    </section>
   </main>
 
   <!-- ==================== FULL HD APPROVAL STUDIO (LIGHTBOX) ==================== -->
@@ -640,7 +679,7 @@
   </div>
 
 <script>
-const VIEWER_VERSION = 'v3.3';
+const VIEWER_VERSION = 'v3.4';
 const DEFAULT_CLIENT_ID = '665069228764-ni5pq18dbqa1fqc84m66h9ou203qdpc1.apps.googleusercontent.com';
 const DEFAULT_FOLDER_ID = '1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu';
 let REVIEW_QUEUE_FILE_ID = '1VaIzX_vsQ9lwlOSFfZ4LrCyYrf7kD3d6';
@@ -1106,7 +1145,7 @@ function openModal(id) {
 function closeModal(id) { $(id).classList.add('hidden'); }
 
 function switchTab(tab) {
-  ['ov', 'ex', 'an'].forEach(k => {
+  ['ov', 'ex', 'an', 'fl'].forEach(k => {
     const sec = $('sec' + k.charAt(0).toUpperCase() + k.slice(1));
     if (sec) sec.classList.toggle('hidden', tab !== k);
     const btn = $('tab' + k.charAt(0).toUpperCase() + k.slice(1));
@@ -1116,6 +1155,7 @@ function switchTab(tab) {
   });
   if (tab === 'ex' && DS) renderGrid();
   if (tab === 'an' && DS) renderAnalytics();
+  if (tab === 'fl' && DS) renderFileTree();
 }
 
 function backToMainFromLb() { closeLb(); switchTab('ov'); }
@@ -1911,6 +1951,277 @@ function renderAnalytics() {
       </div>
     </div>`;
   }).join('');
+}
+
+function escHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ==================== PROCESSED FILES DIRECTORY TREE ====================
+let FILE_TREE_MODE = 'source';
+
+function setFileTreeMode(m) {
+  FILE_TREE_MODE = m;
+  $('flModeSource').className = m === 'source' ? 'px-3 py-1 rounded-lg seg-active' : 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900';
+  $('flModeBatch').className = m === 'batch' ? 'px-3 py-1 rounded-lg seg-active' : 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900';
+  renderFileTree();
+}
+
+function toggleAllTreeNodes(open) {
+  document.querySelectorAll('#flTreeBody details').forEach(d => { d.open = open; });
+}
+
+function jumpToSourceFile(searchTerm, plat) {
+  $('fBatch').value = 'all';
+  $('fClass').value = 'all';
+  $('fScale').value = 'all';
+  $('fReview').value = 'all';
+  $('fSearch').value = searchTerm;
+  $('fSort').value = 'newest';
+  switchTab('ex');
+  setPlatformFilter(plat || 'all');
+}
+
+function parseSourceFolderAndFile(r) {
+  const plat = getPlatform(r);
+  const sg = (getSplitGroup(r) || '').trim();
+  const fn = (r.f || '').trim();
+  const raw = sg || fn.replace(/\.(jpg|jpeg|png)$/i, '');
+
+  // Detect DSLR sighting folders like 111_2026-05-11_S1__20260511-103356-D7500-DSC_8961
+  const dslrM = raw.match(/^(\d+_\d{4}-\d{2}-\d{2}[^_]*)__(.+)$/);
+  if (dslrM) {
+    return { plat, folder: `${dslrM[1]} (DSLR)`, file: dslrM[2], kind: 'dslr', searchKey: dslrM[2] };
+  }
+
+  // Detect YYYY-MM-DD date folders in boat/drone/survey stems
+  const isoDate = raw.match(/(20\d{2}-\d{2}-\d{2})/) || fn.match(/(20\d{2}-\d{2}-\d{2})/);
+  const compactDate = raw.match(/(20\d{2})(\d{2})(\d{2})/) || fn.match(/(20\d{2})(\d{2})(\d{2})/);
+  let folder = 'Other / Legacy Clips';
+  if (isoDate) folder = isoDate[1];
+  else if (compactDate) folder = `${compactDate[1]}-${compactDate[2]}-${compactDate[3]}`;
+  else if (plat === 'drone') folder = 'Drone Clips (Undated)';
+  else if (plat === 'survey') folder = '90m Survey Transects';
+
+  // Clean clip stem (strip per-frame _f0123 / _t1234 / _pos / _bg suffixes)
+  let clip = raw
+    .replace(/^b\d{4}_/i, '')
+    .replace(/_(pos|bg)$/i, '')
+    .replace(/_[ft]\d+.*$/i, '')
+    .replace(/_(wide|crop|native)$/i, '');
+  if (!clip) clip = raw || fn;
+  const isDslr = /DSC_|IMG_|D7500|Z6II|Z50|90D|HK\d{3}/i.test(raw + ' ' + fn);
+  if (isDslr && !folder.includes('DSLR')) folder += ' (DSLR)';
+  return { plat, folder, file: clip, kind: isDslr ? 'dslr' : 'video', searchKey: sg || clip };
+}
+
+function buildSourceTreeData() {
+  const roots = {
+    boat: { label: 'boat/', desc: 'Vessel Videos & DSLR Sightings', icon: '🚤', folders: new Map(), frames: 0, pos: 0, bg: 0, boxes: 0, tiny: 0, files: 0 },
+    drone: { label: 'drone/', desc: 'Aerial 4K UAV Footage (/CityU/Drone footage of feeding)', icon: '🚁', folders: new Map(), frames: 0, pos: 0, bg: 0, boxes: 0, tiny: 0, files: 0 },
+    survey: { label: 'survey/', desc: '90m Line-Transect (VTOL /nas & DJI M300 /M300)', icon: '🛩', folders: new Map(), frames: 0, pos: 0, bg: 0, boxes: 0, tiny: 0, files: 0 }
+  };
+
+  DS.records.forEach(r => {
+    const info = parseSourceFolderAndFile(r);
+    const root = roots[info.plat] || roots.boat;
+    if (!root.folders.has(info.folder)) {
+      root.folders.set(info.folder, { name: info.folder, files: new Map(), frames: 0, pos: 0, bg: 0, boxes: 0, tiny: 0 });
+    }
+    const fObj = root.folders.get(info.folder);
+    if (!fObj.files.has(info.file)) {
+      fObj.files.set(info.file, { name: info.file, kind: info.kind, searchKey: info.searchKey, plat: info.plat, frames: 0, pos: 0, bg: 0, boxes: 0, tiny: 0, batches: new Set() });
+    }
+    const item = fObj.files.get(info.file);
+    const isPos = r.bx && r.bx.length > 0;
+    const bxCnt = isPos ? r.bx.length : 0;
+    const tinyCnt = isPos ? r.bx.filter(b => b[3] < 0.025).length : 0;
+
+    item.frames++; fObj.frames++; root.frames++;
+    if (isPos) { item.pos++; fObj.pos++; root.pos++; } else { item.bg++; fObj.bg++; root.bg++; }
+    item.boxes += bxCnt; fObj.boxes += bxCnt; root.boxes += bxCnt;
+    item.tiny += tinyCnt; fObj.tiny += tinyCnt; root.tiny += tinyCnt;
+    item.batches.add(r.b);
+  });
+
+  Object.values(roots).forEach(rt => {
+    let fc = 0;
+    rt.folders.forEach(fo => { fc += fo.files.size; });
+    rt.files = fc;
+  });
+  return roots;
+}
+
+function renderFileTree() {
+  if (!DS) return;
+  const roots = buildSourceTreeData();
+  const totalFiles = roots.boat.files + roots.drone.files + roots.survey.files;
+  const totalFrames = DS.records.length;
+  const totalBoxes = roots.boat.boxes + roots.drone.boxes + roots.survey.boxes;
+  const totalTiny = roots.boat.tiny + roots.drone.tiny + roots.survey.tiny;
+  if ($('navFileCnt')) $('navFileCnt').textContent = totalFiles.toLocaleString();
+
+  $('flSummary').innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
+      <div class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Processed Source Files</div>
+      <div class="text-2xl font-extrabold text-slate-900 mt-1 mono">${totalFiles.toLocaleString()}</div>
+      <div class="text-[11px] text-slate-500 mt-1">🚤 ${roots.boat.files} Boat · 🚁 ${roots.drone.files} Drone · 🛩 ${roots.survey.files} Survey</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
+      <div class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Extracted 1080p Frames</div>
+      <div class="text-2xl font-extrabold text-sky-700 mt-1 mono">${totalFrames.toLocaleString()}</div>
+      <div class="text-[11px] text-slate-500 mt-1">${(roots.boat.pos + roots.drone.pos + roots.survey.pos).toLocaleString()} Pos · ${(roots.boat.bg + roots.drone.bg + roots.survey.bg).toLocaleString()} Hard-Neg BG</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
+      <div class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Verified BBoxes / Tiny</div>
+      <div class="text-2xl font-extrabold text-emerald-700 mt-1 mono">${totalBoxes.toLocaleString()} <span class="text-sm text-rose-600">(${totalTiny} tiny)</span></div>
+      <div class="text-[11px] text-slate-500 mt-1">Tiny (&lt;48px): ${totalBoxes ? (totalTiny / totalBoxes * 100).toFixed(1) : '0.0'}% · Boat ${roots.boat.tiny} · Drone ${roots.drone.tiny}</div>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5">
+      <div class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Hosted Output Batches</div>
+      <div class="text-2xl font-extrabold text-slate-900 mt-1 mono">${DS.batches.length}</div>
+      <div class="text-[11px] text-slate-500 mt-1">unzipped_batches/batch_0001..${String(DS.batches.length).padStart(4, '0')}</div>
+    </div>
+  `;
+
+  const q = ($('flSearch') ? $('flSearch').value : '').trim().toLowerCase();
+  const pf = $('flPlat') ? $('flPlat').value : 'all';
+  const tinyOnly = $('flTinyOnly') ? $('flTinyOnly').checked : false;
+
+  if (FILE_TREE_MODE === 'batch') {
+    const batchTinyMap = {};
+    DS.records.forEach(r => {
+      const t = (r.bx || []).filter(b => b[3] < 0.025).length;
+      if (t) batchTinyMap[r.b] = (batchTinyMap[r.b] || 0) + t;
+    });
+    const list = [...DS.batches].reverse().filter(b => {
+      const bp = getBatchPlatform(b);
+      if (pf !== 'all' && bp !== pf && !(pf === 'boat' && bp === 'mixed')) return false;
+      if (tinyOnly && !(batchTinyMap[b.num] > 0)) return false;
+      if (q) {
+        const hay = `${b.id} ${bp} ${b.clips || ''} ${b.source || ''} ${b.date || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    $('flTreeStatus').textContent = `Showing ${list.length} of ${DS.batches.length} hosted batch directories under unzipped_batches/`;
+    $('flTreeBody').innerHTML = `
+      <details open class="border border-slate-200 rounded-xl overflow-hidden">
+        <summary class="px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 cursor-pointer flex items-center justify-between font-bold text-slate-800 select-none">
+          <span>🗂 YOLO26_Dolphin_Dataset / unzipped_batches/</span>
+          <span class="mono text-[11px] text-slate-500">${list.length} folders · ${totalFrames.toLocaleString()} frames</span>
+        </summary>
+        <div class="divide-y divide-slate-100 pl-4 pr-3 py-1">
+          ${list.map(b => {
+            const bp = getBatchPlatform(b);
+            const tCnt = batchTinyMap[b.num] || 0;
+            const tinyBadge = tCnt ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">TINY ${tCnt}</span>` : '';
+            const platPill = bp === 'drone' ? 'bg-violet-100 text-violet-800' : (bp === 'survey' ? 'bg-teal-100 text-teal-800' : 'bg-sky-100 text-sky-800');
+            return `<details class="py-1.5">
+              <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 py-1 px-2 rounded-lg hover:bg-slate-50 select-none">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-bold mono text-slate-900">📁 ${b.id}/</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${platPill}">${bp.toUpperCase()}</span>
+                  ${tinyBadge}
+                  <span class="text-slate-500 truncate max-w-md">${escHtml(b.clips || b.source || '')}</span>
+                </div>
+                <div class="flex items-center gap-2 mono text-[11px] shrink-0">
+                  <span class="text-emerald-700 font-semibold">${b.pos}p / ${b.boxes}bx</span>
+                  <span class="text-slate-500">${b.bg}bg</span>
+                  <span class="text-slate-400">${b.date || ''}</span>
+                  <button onclick="event.preventDefault();jumpBatch(${b.num})" class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-sans font-semibold">Explore ↗</button>
+                </div>
+              </summary>
+              <div class="pl-6 pr-2 py-2 space-y-1 text-[11px] mono text-slate-600 border-l-2 border-slate-200 ml-3 mt-1">
+                <div class="flex items-center justify-between"><span>├── 📂 images/ (${b.total} × 1920×1080 .jpg)</span><a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline font-sans font-semibold" href="https://drive.google.com/drive/folders/${b.images}">Open in Drive ↗</a></div>
+                <div class="flex items-center justify-between"><span>├── 📂 labels/ (${b.total} × YOLO .txt)</span><a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline font-sans font-semibold" href="https://drive.google.com/drive/folders/${b.labels}">Open in Drive ↗</a></div>
+                <div class="flex items-center justify-between"><span>├── 📄 manifest.csv (platform, viewpoint, split_group)</span>${b.manifest ? `<a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline font-sans font-semibold" href="https://drive.google.com/file/d/${b.manifest}/view">View ↗</a>` : ''}</div>
+                <div class="flex items-center justify-between"><span>└── 📄 data.yaml (nc: 1, names: ['Dolphin'])</span>${b.yaml ? `<a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline font-sans font-semibold" href="https://drive.google.com/file/d/${b.yaml}/view">View ↗</a>` : ''}</div>
+              </div>
+            </details>`;
+          }).join('') || '<div class="py-6 text-center text-slate-400">No batches match filter.</div>'}
+        </div>
+      </details>`;
+    return;
+  }
+
+  // SOURCE FOOTAGE DIRECTORY TREE
+  let shownFolders = 0, shownFiles = 0;
+  const platOrder = ['boat', 'drone', 'survey'].filter(p => pf === 'all' || pf === p);
+  const htmlParts = platOrder.map(pk => {
+    const rt = roots[pk];
+    const folderList = [...rt.folders.values()].sort((a, b) => b.name.localeCompare(a.name));
+    const folderHtml = folderList.map(fo => {
+      const fileList = [...fo.files.values()].filter(it => {
+        if (tinyOnly && it.tiny === 0) return false;
+        if (q) {
+          const bStr = [...it.batches].map(x => 'b' + String(x).padStart(4, '0')).join(' ');
+          const hay = `${pk} ${fo.name} ${it.name} ${bStr}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.frames - a.frames);
+      if (!fileList.length) return '';
+      shownFolders++;
+      shownFiles += fileList.length;
+      const foTiny = fileList.reduce((acc, x) => acc + x.tiny, 0);
+      const foFrames = fileList.reduce((acc, x) => acc + x.frames, 0);
+      const foBoxes = fileList.reduce((acc, x) => acc + x.boxes, 0);
+      return `<details ${q || tinyOnly ? 'open' : ''} class="py-1">
+        <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg hover:bg-slate-50 select-none">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-800">📂 ${escHtml(fo.name)}/</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] mono">${fileList.length} ${fileList.length === 1 ? 'file' : 'files'}</span>
+            ${foTiny ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">TINY ${foTiny}</span>` : ''}
+          </div>
+          <div class="mono text-[11px] text-slate-500">${foFrames} frames · ${foBoxes} bx</div>
+        </summary>
+        <div class="pl-5 pr-1 py-1 ml-3 border-l-2 border-slate-200 space-y-1">
+          ${fileList.map((it, idx) => {
+            const branch = idx === fileList.length - 1 ? '└──' : '├──';
+            const icon = it.kind === 'dslr' ? '📷' : '🎬';
+            const bList = [...it.batches].sort((a, b) => a - b).map(x => 'b' + String(x).padStart(4, '0')).join(', ');
+            const tinyPill = it.tiny ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">TINY ${it.tiny}</span>` : '';
+            const sk = it.searchKey.replace(/'/g, "\\'");
+            return `<div class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-sky-50/60 transition">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="mono text-slate-300 select-none">${branch}</span>
+                <span>${icon}</span>
+                <span class="mono font-medium text-slate-800 truncate">${escHtml(it.name)}</span>
+                ${tinyPill}
+              </div>
+              <div class="flex items-center gap-2 mono text-[11px] shrink-0">
+                <span class="text-slate-700 font-semibold">${it.frames}f</span>
+                <span class="text-emerald-700">${it.pos}p / ${it.boxes}bx</span>
+                <span class="text-slate-400">${it.bg}bg</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${bList}</span>
+                <button onclick="jumpToSourceFile('${sk}','${it.plat}')" class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-sans font-semibold">Inspect ↗</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </details>`;
+    }).filter(Boolean).join('');
+
+    const emptyMsg = pk === 'survey' && rt.files === 0
+      ? '<div class="px-4 py-3 text-slate-400 italic">0 files processed yet — awaiting Dropbox /dolphin.bigfile/nas (VTOL) &amp; /dolphin.bigfile/M300 uploads.</div>'
+      : '<div class="px-4 py-3 text-slate-400 italic">No processed files match current filter.</div>';
+
+    return `<details open class="border border-slate-200 rounded-xl overflow-hidden">
+      <summary class="px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold text-slate-900">${rt.icon} 📁 ${rt.label}</span>
+          <span class="text-[11px] text-slate-500">${rt.desc}</span>
+          ${rt.tiny ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">TINY ${rt.tiny}</span>` : ''}
+        </div>
+        <div class="mono text-[11px] text-slate-600 font-semibold">${rt.files} files · ${rt.frames.toLocaleString()} frames (${rt.pos}p / ${rt.bg}bg) · ${rt.boxes.toLocaleString()} bx</div>
+      </summary>
+      <div class="px-3 py-1.5 divide-y divide-slate-100">
+        ${folderHtml || emptyMsg}
+      </div>
+    </details>`;
+  });
+
+  $('flTreeStatus').textContent = `Showing ${shownFiles.toLocaleString()} processed source files across ${shownFolders} date/sighting directories (auto-derived live from dataset_index.json).`;
+  $('flTreeBody').innerHTML = htmlParts.join('');
 }
 
 async function getFolderFileMap(folderId) {
