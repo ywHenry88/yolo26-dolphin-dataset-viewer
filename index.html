@@ -3,52 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YOLO26 Chinese White Dolphin Dataset — BBox Approval Studio v2.1</title>
+  <title>YOLO26 Chinese White Dolphin Dataset Portal — v3.0</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
     .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
     .card-hover { transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease; }
-    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14); }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.16); }
     .draw-cursor { cursor: crosshair !important; }
     .pan-cursor { cursor: grab; }
     .pan-cursor:active { cursor: grabbing; }
     .kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); }
-    .enhance-on { filter: contrast(1.28) brightness(1.06) saturate(1.15); }
+    .enhance-on { filter: contrast(1.35) brightness(1.06) saturate(1.15); }
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
     .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+    .seg-active { background: #ffffff; color: #0369a1; box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <button onclick="switchTab('ov')" title="Home / Overview" class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0 hover:opacity-90 transition">
+        <button onclick="switchTab('ov')" title="Home / Overview" class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 flex items-center justify-center text-white font-extrabold shadow-sm shrink-0 hover:opacity-90 transition">
           SC
         </button>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 data-i18n="appTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">YOLO26 Chinese White Dolphin Dataset</h1>
-            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v2.2</span>
+            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v3.0</span>
             <span id="statusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
               <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
               <span id="statusText">Not Connected</span>
             </span>
           </div>
-          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v2.1 · Direct Google Drive API v3 · Full-Size 1920×1080 Approval Studio</p>
+          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v3.0 · Direct Google Drive API v3 · Multi-Platform Boat &amp; Drone QA Portal</p>
         </div>
       </div>
 
-      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-semibold">
-        <button id="tabOv" data-i18n="tabOv" onclick="switchTab('ov')" class="px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs">Overview &amp; Ledger</button>
-        <button id="tabEx" onclick="switchTab('ex')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900"><span data-i18n="tabEx">BBox Approval Explorer</span> (<span id="navCnt">0</span>)</button>
+      <!-- Desktop 3-Tab Navigation -->
+      <nav class="hidden lg:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-semibold">
+        <button id="tabOv" onclick="switchTab('ov')" class="px-3.5 py-1.5 rounded-lg seg-active"><span data-i18n="tabOv">Overview &amp; Ledger</span></button>
+        <button id="tabEx" onclick="switchTab('ex')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900"><span data-i18n="tabEx">BBox Explorer</span> (<span id="navCnt">0</span>)</button>
+        <button id="tabAn" onclick="switchTab('an')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900"><span data-i18n="tabAn">Analytics &amp; Export</span></button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0 text-xs">
@@ -68,19 +71,21 @@
         </button>
       </div>
     </div>
-    <!-- Mobile Tabs -->
-    <div class="md:hidden px-4 pb-2.5 flex gap-2 text-xs font-semibold">
-      <button id="tabOvM" data-i18n="tabOv" onclick="switchTab('ov')" class="flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">Overview &amp; Ledger</button>
-      <button id="tabExM" onclick="switchTab('ex')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"><span data-i18n="tabEx">BBox Approval Explorer</span></button>
+
+    <!-- Mobile / Tablet Tabs -->
+    <div class="lg:hidden px-4 pb-2.5 flex gap-2 text-xs font-semibold">
+      <button id="tabOvM" onclick="switchTab('ov')" class="flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200"><span data-i18n="tabOv">Overview &amp; Ledger</span></button>
+      <button id="tabExM" onclick="switchTab('ex')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"><span data-i18n="tabEx">BBox Explorer</span></button>
+      <button id="tabAnM" onclick="switchTab('an')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"><span data-i18n="tabAn">Analytics &amp; Export</span></button>
     </div>
   </header>
 
   <!-- CONNECTION BANNER -->
-  <div id="connectBanner" class="max-w-[1640px] w-full mx-auto px-4 sm:px-6 pt-4">
+  <div id="connectBanner" class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 pt-4">
     <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-950">
       <div class="space-y-1 max-w-3xl">
         <div data-i18n="bannerTitle" class="font-bold text-sm text-sky-900">Direct Google Drive Connection (No Apps Script Required)</div>
-        <p id="bannerMsg" data-i18n="bannerDesc" class="text-sky-800">Sign in to connect directly to YOLO26_Dolphin_Dataset via Google Drive API v3 for realtime batch status, native 1920×1080 photos, and synced review approvals.</p>
+        <p id="bannerMsg" data-i18n="bannerDesc" class="text-sky-800">Sign in to connect directly to YOLO26_Dolphin_Dataset via Google Drive API v3 for realtime batch status, native 1920×1080 photos, Boat vs. Drone filtering, and synced review approvals.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button data-i18n="signIn" onclick="handleSignInClick()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-xs">Sign in with Google</button>
@@ -90,30 +95,31 @@
   </div>
 
   <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-5">
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5">
 
-    <!-- TAB 1: MASTER OVERVIEW -->
+    <!-- ==================== TAB 1: OVERVIEW & LEDGER ==================== -->
     <section id="secOv" class="space-y-5">
+      <!-- Primary KPI Row -->
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <p data-i18n="kpiTotal" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Images</p>
           <p id="kTotal" class="text-2xl font-bold text-slate-900 mt-1">—</p>
-          <p data-i18n="kpiTotalSub" class="text-[11px] text-slate-500 mt-1">1920×1080 Full HD</p>
+          <p id="kTotalSub" data-i18n="kpiTotalSub" class="text-[11px] text-slate-500 mt-1">1920×1080 Full HD</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <p data-i18n="kpiPos" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Positive Dolphins</p>
           <p id="kPos" class="text-2xl font-bold text-emerald-700 mt-1">—</p>
-          <p data-i18n="kpiPosSub" class="text-[11px] text-slate-500 mt-1">70.0% of dataset</p>
+          <p id="kPosSub" class="text-[11px] text-slate-500 mt-1">—</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <p data-i18n="kpiBox" class="text-[11px] font-semibold uppercase tracking-wider text-sky-600">Tight BBoxes</p>
           <p id="kBox" class="text-2xl font-bold text-sky-700 mt-1">—</p>
-          <p data-i18n="kpiBoxSub" class="text-[11px] text-slate-500 mt-1">Neon LLM verified</p>
+          <p id="kBoxSub" class="text-[11px] text-slate-500 mt-1">Neon LLM verified</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <p data-i18n="kpiBg" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Marine BGs</p>
           <p id="kBg" class="text-2xl font-bold text-slate-800 mt-1">—</p>
-          <p data-i18n="kpiBgSub" class="text-[11px] text-slate-500 mt-1">30.0% hard-negative</p>
+          <p id="kBgSub" class="text-[11px] text-slate-500 mt-1">—</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <p data-i18n="kpiReviewed" class="text-[11px] font-semibold uppercase tracking-wider text-teal-600">QA Review Progress</p>
@@ -127,6 +133,69 @@
         </div>
       </div>
 
+      <!-- Platform Split & Model Readiness Banner (Boat vs Drone) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Boat / DSLR Card -->
+        <div class="bg-white rounded-2xl border border-sky-200/80 p-4 flex flex-col justify-between gap-3 shadow-2xs">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 font-bold text-base">🚤</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 data-i18n="boatModelTitle" class="text-sm font-bold text-slate-900">Boat &amp; DSLR Dataset</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">BOAT</span>
+                </div>
+                <p id="boatStatsLine" class="text-[11px] text-slate-500 mt-0.5">Loading live counts…</p>
+              </div>
+            </div>
+            <button onclick="jumpPlatform('boat')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shrink-0 transition">
+              <span data-i18n="exploreBoat">Explore Boat →</span>
+            </button>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-600 mb-1">
+              <span data-i18n="boatShareLbl">Dataset Share &amp; Multi-Dolphin Pods</span>
+              <span id="boatSharePct" class="mono font-semibold text-sky-700">—</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="boatShareBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drone Card -->
+        <div class="bg-white rounded-2xl border border-violet-200/80 p-4 flex flex-col justify-between gap-3 shadow-2xs">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-700 font-bold text-base">🚁</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 data-i18n="droneModelTitle" class="text-sm font-bold text-slate-900">Aerial 4K Drone Dataset</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">DRONE</span>
+                </div>
+                <p id="droneStatsLine" class="text-[11px] text-slate-500 mt-0.5">Loading live counts…</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="jumpPlatform('drone_nadir')" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-semibold transition">Nadir</button>
+              <button onclick="jumpPlatform('drone_oblique')" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 text-xs font-semibold transition">Oblique</button>
+              <button onclick="jumpPlatform('drone')" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition">
+                <span data-i18n="exploreDrone">Explore Drone →</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-600 mb-1">
+              <span data-i18n="droneGoalLbl">Progress toward 600-image Drone Model Target</span>
+              <span id="droneGoalPct" class="mono font-semibold text-violet-700">—</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="droneGoalBar" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- SCHEDULED BATCH RECHECK CONTROL CARD -->
       <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-3 min-w-0">
@@ -137,7 +206,7 @@
                 <span data-i18n="recheckTitle" class="font-bold text-slate-900">Recheck &amp; repair all batches after next batch is created</span>
                 <span id="recheckBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Idle</span>
               </div>
-              <p id="recheckSub" data-i18n="recheckDesc" class="text-[11px] text-slate-500 mt-0.5">When checked, saves a trigger to recheck_control.json on Google Drive so the scheduler automatically re-audits &amp; fixes bounding boxes across batches via Neon LLM.</p>
+              <p id="recheckSub" data-i18n="recheckDesc" class="text-[11px] text-slate-500 mt-0.5">When checked, arms recheck_control.json on Google Drive so the scheduler automatically re-audits &amp; fixes bounding boxes across batches via Neon LLM.</p>
             </div>
           </label>
         </div>
@@ -150,17 +219,25 @@
         </div>
       </div>
 
+      <!-- BATCH LEDGER TABLE -->
       <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 data-i18n="ledgerTitle" class="text-sm font-bold text-slate-900">Batch Ledger (Realtime Direct from Google Drive)</h2>
-            <p data-i18n="ledgerSub" class="text-[11px] text-slate-500">Auto-refreshes every 30 seconds whenever a new 2-hour batch finishes</p>
+            <p data-i18n="ledgerSub" class="text-[11px] text-slate-500">Auto-refreshes every 30 seconds · Filter by platform or jump directly to any batch</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Ledger Platform Filter Pills -->
+            <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-semibold">
+              <button id="lPlatAll" onclick="setLedgerPlatform('all')" class="px-2.5 py-1 rounded-md seg-active">All</button>
+              <button id="lPlatBoat" onclick="setLedgerPlatform('boat')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">🚤 Boat</button>
+              <button id="lPlatDrone" onclick="setLedgerPlatform('drone')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">🚁 Drone</button>
+            </div>
+            <input id="ledgerSearch" oninput="renderLedger()" data-i18n-ph="ledgerSearchPh" placeholder="Filter batch / notes…" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs w-44" />
             <button onclick="startReviewPending()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs">
-              <span data-i18n="startReviewBtn">Start Reviewing Pending Frames →</span>
+              <span data-i18n="startReviewBtn">Review Pending →</span>
             </button>
-            <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu" class="text-xs font-semibold text-sky-600 hover:underline"><span data-i18n="openRoot">Open Root GDrive Folder</span> ↗</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu" class="text-xs font-semibold text-sky-600 hover:underline"><span data-i18n="openRoot">Root GDrive</span> ↗</a>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -168,26 +245,27 @@
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
               <tr>
                 <th data-i18n="thBatch" class="px-3.5 py-2.5">Batch</th>
+                <th data-i18n="thPlatform" class="px-3.5 py-2.5">Platform</th>
                 <th data-i18n="thCompleted" class="px-3.5 py-2.5">Completed (HKT)</th>
                 <th data-i18n="thImages" class="px-3.5 py-2.5 text-right">Images</th>
                 <th data-i18n="thPos" class="px-3.5 py-2.5 text-right">Pos / BBoxes</th>
                 <th data-i18n="thBg" class="px-3.5 py-2.5 text-right">BG</th>
                 <th data-i18n="thReview" class="px-3.5 py-2.5">Review Progress</th>
-                <th data-i18n="thLinks" class="px-3.5 py-2.5">Google Drive Direct Links</th>
+                <th data-i18n="thLinks" class="px-3.5 py-2.5">Google Drive Links</th>
                 <th data-i18n="thExplore" class="px-3.5 py-2.5">Explore</th>
               </tr>
             </thead>
             <tbody id="ledgerBody" class="divide-y divide-slate-100">
-              <tr><td colspan="8" class="px-4 py-8 text-center text-slate-400"><span data-i18n="emptyLedger">Connect Google Drive above to load live dataset batches.</span></td></tr>
+              <tr><td colspan="9" class="px-4 py-8 text-center text-slate-400"><span data-i18n="emptyLedger">Connect Google Drive above to load live dataset batches.</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: BBOX APPROVAL EXPLORER -->
+    <!-- ==================== TAB 2: BBOX APPROVAL EXPLORER ==================== -->
     <section id="secEx" class="hidden space-y-3.5">
-      <!-- Review Progress Bar -->
+      <!-- Review Progress & Quick Action Bar -->
       <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-3 flex-1 min-w-[260px]">
           <button onclick="switchTab('ov')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0">
@@ -204,52 +282,144 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
           <span id="driveSyncState" class="text-[11px] text-slate-500 mono"></span>
+          <button onclick="exportFilteredCsv()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold">
+            <span data-i18n="exportCsv">Export CSV</span>
+          </button>
+          <button onclick="approveCurrentPage()" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">
+            <span data-i18n="approvePage">✓ Approve Page</span>
+          </button>
           <button onclick="openNextUnreviewed()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs">
             <span data-i18n="reviewNextUnrev">Review Next Unreviewed →</span>
           </button>
         </div>
       </div>
 
-      <!-- Filter Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2.5 text-xs">
-        <select id="fBatch" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
-          <option value="all">All Batches</option>
-        </select>
-        <select id="fClass" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
-          <option data-i18n="optAllFrames" value="all">All Frames</option>
-          <option data-i18n="optPos" value="pos">Positive Dolphins</option>
-          <option data-i18n="optBg" value="bg">Hard-Negative Backgrounds</option>
-          <option data-i18n="optMulti" value="multi">Multi-Dolphin Pods</option>
-        </select>
-        <select id="fReview" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
-          <option data-i18n="revAll" value="all">All Review Statuses</option>
-          <option data-i18n="revPending" value="pending">Unreviewed Only (Pending)</option>
-          <option data-i18n="revApproved" value="approved">Approved ✓</option>
-          <option data-i18n="revFlagged" value="flagged">Flagged in Queue ⚑</option>
-        </select>
-        <input id="fSearch" oninput="applyFilter()" data-i18n-ph="searchPh" placeholder="Search filename (e.g. c17_f0594)…" class="px-2.5 py-1.5 rounded-lg border border-slate-200 w-52" />
-        <label class="inline-flex items-center gap-1.5 ml-1 cursor-pointer select-none">
-          <input id="tBoxes" type="checkbox" checked onchange="renderGrid()" class="rounded text-sky-600" />
-          <span data-i18n="showBoxes">Show BBoxes</span>
-        </label>
-        <div class="ml-auto flex items-center gap-2">
-          <span id="gridInfo" class="text-slate-500 font-medium">0 frames</span>
-          <button data-i18n="prev" onclick="pageNav(-1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Prev</button>
-          <span id="pageLbl" class="mono font-semibold">1/1</span>
-          <button data-i18n="next" onclick="pageNav(1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Next</button>
+      <!-- Platform & Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5 text-xs">
+        <!-- Row 1: Quick Platform Segmented Switcher + Search + Grid Density -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 font-semibold gap-0.5">
+            <button id="fpAll" onclick="setPlatformFilter('all')" class="px-2.5 py-1 rounded-lg seg-active">All (<span id="cntAll">0</span>)</button>
+            <button id="fpBoat" onclick="setPlatformFilter('boat')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">🚤 Boat (<span id="cntBoat">0</span>)</button>
+            <button id="fpDrone" onclick="setPlatformFilter('drone')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">🚁 Drone (<span id="cntDrone">0</span>)</button>
+            <button id="fpNadir" onclick="setPlatformFilter('drone_nadir')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">⬇ Nadir (<span id="cntNadir">0</span>)</button>
+            <button id="fpOblique" onclick="setPlatformFilter('drone_oblique')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">📐 Oblique (<span id="cntOblique">0</span>)</button>
+          </div>
+
+          <input id="fSearch" oninput="applyFilter()" data-i18n-ph="searchPh" placeholder="Search filename or split_group…" class="px-2.5 py-1.5 rounded-lg border border-slate-200 flex-1 min-w-[200px] max-w-xs" />
+
+          <div class="ml-auto flex items-center gap-2">
+            <select id="fSort" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
+              <option data-i18n="sortNewest" value="newest">Newest First</option>
+              <option data-i18n="sortOldest" value="oldest">Oldest First</option>
+              <option data-i18n="sortBoxes" value="boxes_desc">Most Boxes (Pods)</option>
+              <option data-i18n="sortName" value="name_asc">Filename A–Z</option>
+            </select>
+            <div class="hidden sm:inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" title="Grid Density">
+              <button id="den6" onclick="setDensity(6)" class="px-2 py-1 rounded-md seg-active mono text-[11px]">6</button>
+              <button id="den4" onclick="setDensity(4)" class="px-2 py-1 rounded-md text-slate-600 mono text-[11px]">4</button>
+              <button id="den3" onclick="setDensity(3)" class="px-2 py-1 rounded-md text-slate-600 mono text-[11px]">3</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Batch, Class, Review Status, BBox toggle, Reset & Pagination -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <select id="fBatch" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium max-w-[210px]">
+            <option value="all">All Batches</option>
+          </select>
+          <select id="fClass" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
+            <option data-i18n="optAllFrames" value="all">All Frames</option>
+            <option data-i18n="optPos" value="pos">Positive Dolphins</option>
+            <option data-i18n="optBg" value="bg">Hard-Negative Backgrounds</option>
+            <option data-i18n="optMulti" value="multi">Multi-Dolphin Pods (2+)</option>
+          </select>
+          <select id="fReview" onchange="applyFilter()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium">
+            <option data-i18n="revAll" value="all">All Review Statuses</option>
+            <option data-i18n="revPending" value="pending">Unreviewed Only (Pending)</option>
+            <option data-i18n="revApproved" value="approved">Approved ✓</option>
+            <option data-i18n="revFlagged" value="flagged">Flagged in Queue ⚑</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 ml-1 cursor-pointer select-none">
+            <input id="tBoxes" type="checkbox" checked onchange="renderGrid()" class="rounded text-sky-600" />
+            <span data-i18n="showBoxes">Show BBoxes</span>
+          </label>
+          <button onclick="resetAllFilters()" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">
+            ↺ <span data-i18n="resetFilters">Reset</span>
+          </button>
+
+          <div class="ml-auto flex items-center gap-2">
+            <span id="gridInfo" class="text-slate-600 font-semibold">0 frames</span>
+            <button data-i18n="prev" onclick="pageNav(-1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Prev</button>
+            <div class="inline-flex items-center gap-1">
+              <input id="pageJump" type="number" min="1" value="1" onchange="jumpToPage(this.value)" class="w-12 px-1.5 py-1 rounded-lg border border-slate-200 text-center mono text-xs" />
+              <span id="pageMaxLbl" class="mono text-slate-500">/ 1</span>
+            </div>
+            <button data-i18n="next" onclick="pageNav(1)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">Next</button>
+          </div>
         </div>
       </div>
 
+      <!-- Thumbnail Grid -->
       <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: ANALYTICS & EXPORT ==================== -->
+    <section id="secAn" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Platform & Viewpoint Distribution -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div>
+            <h3 data-i18n="anPlatTitle" class="text-sm font-bold text-slate-900">Platform &amp; Viewpoint Breakdown</h3>
+            <p data-i18n="anPlatSub" class="text-[11px] text-slate-500">Separate Boat vs. Drone datasets with single class 0: Dolphin</p>
+          </div>
+          <div id="anPlatBars" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- Bounding Box Scale Distribution -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div>
+            <h3 data-i18n="anScaleTitle" class="text-sm font-bold text-slate-900">Dolphin BBox Scale Distribution</h3>
+            <p data-i18n="anScaleSub" class="text-[11px] text-slate-500">Normalized box width across all verified positive annotations</p>
+          </div>
+          <div id="anScaleBars" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- Anti-Leakage & Training Export Hub -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <h3 data-i18n="anExportTitle" class="text-sm font-bold text-slate-900">Training Split &amp; Export Hub</h3>
+            <p data-i18n="anExportSub" class="text-[11px] text-slate-500">Download clean platform-filtered manifests for separate Boat and Drone YOLO26 training runs (leak-free via split_group).</p>
+            <div id="anSplitSummary" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5 mono"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <button onclick="exportPlatformManifest('boat')" class="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold transition">🚤 Export Boat CSV</button>
+            <button onclick="exportPlatformManifest('drone')" class="py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold transition">🚁 Export Drone CSV</button>
+            <button onclick="exportPlatformManifest('all')" class="sm:col-span-2 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold transition">📦 Export Full Dataset Summary JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Batches Trend Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 data-i18n="anRecentTitle" class="text-sm font-bold text-slate-900">Recent 12 Batches — Quality &amp; Composition</h3>
+            <p data-i18n="anRecentSub" class="text-[11px] text-slate-500">Pos/BG balance, bounding box density, and platform tags</p>
+          </div>
+          <button onclick="switchTab('ov')" class="text-xs font-semibold text-sky-600 hover:underline">Full 76-Batch Ledger →</button>
+        </div>
+        <div id="anRecentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+      </div>
     </section>
   </main>
 
-  <!-- MATURE BOUNDING BOX APPROVAL STUDIO (LIGHTBOX) -->
+  <!-- ==================== FULL HD APPROVAL STUDIO (LIGHTBOX) ==================== -->
   <div id="lb" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col">
     <!-- Top Studio Header -->
-    <div class="h-13 py-2 px-4 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 text-xs shrink-0">
+    <div class="py-2 px-4 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 text-xs shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <button onclick="closeLb()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700 shrink-0">
           ← <span data-i18n="backToGrid">Back to Explorer</span>
@@ -259,6 +429,7 @@
         </button>
         <span class="text-slate-600">|</span>
         <span id="lbBatch" class="px-2 py-0.5 rounded bg-sky-600/90 font-semibold mono shrink-0"></span>
+        <span id="lbPlatPill" class="px-2 py-0.5 rounded font-bold text-[11px] shrink-0"></span>
         <span id="lbFile" class="mono font-semibold truncate"></span>
         <span id="lbPosCounter" class="text-slate-400 mono shrink-0"></span>
         <span id="lbReviewPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"></span>
@@ -268,7 +439,7 @@
         <span id="lbRes" class="hidden xl:inline-block px-2 py-1 rounded bg-slate-800 text-emerald-300 mono text-[11px]"></span>
         <button id="btnB" onclick="toggleLbBox()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 font-semibold">Boxes <span class="kbd">B</span></button>
         <button id="btnZ" onclick="cycleZoom()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">1× <span class="kbd">Z</span></button>
-        <button id="btnE" onclick="toggleEnhance()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"><span data-i18n="enhanceBtn">Contrast</span> <span class="kbd">E</span></button>
+        <button id="btnE" onclick="toggleEnhance()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"><span data-i18n="enhanceBtn">Contrast +35%</span> <span class="kbd">E</span></button>
         <button id="btnD" onclick="toggleDraw()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"><span data-i18n="lbDraw">+ Draw</span> <span class="kbd">D</span></button>
         <a id="lbGdrive" target="_blank" rel="noopener noreferrer" href="#" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 font-semibold"><span data-i18n="lbOpenGdriveShort">GDrive 1080p</span> ↗</a>
       </div>
@@ -279,19 +450,16 @@
       <!-- Photo Stage + Floating Left/Right Prev/Next Arrows -->
       <div class="flex-1 flex flex-col min-w-0 bg-black relative">
         <div id="stageWrap" class="flex-1 min-h-0 flex items-center justify-center overflow-hidden relative p-3">
-          <!-- Floating Left Previous Button -->
           <button id="btnPrevFloat" onclick="lbStep(-1)" title="Previous (←)" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-20 rounded-2xl bg-slate-900/75 hover:bg-sky-600/90 border border-white/15 hover:border-sky-400 text-white flex flex-col items-center justify-center gap-0.5 shadow-xl backdrop-blur-sm transition disabled:opacity-25 disabled:pointer-events-none">
             <span class="text-2xl leading-none">‹</span>
             <span data-i18n="prev" class="text-[10px] font-semibold">Prev</span>
           </button>
 
-          <!-- Floating Right Next Button -->
           <button id="btnNextFloat" onclick="lbStep(1)" title="Next (→)" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-20 rounded-2xl bg-slate-900/75 hover:bg-sky-600/90 border border-white/15 hover:border-sky-400 text-white flex flex-col items-center justify-center gap-0.5 shadow-xl backdrop-blur-sm transition disabled:opacity-25 disabled:pointer-events-none">
             <span class="text-2xl leading-none">›</span>
             <span data-i18n="next" class="text-[10px] font-semibold">Next</span>
           </button>
 
-          <!-- Image + Interactive SVG Stage -->
           <div id="lbStage" class="relative h-full max-h-full max-w-full aspect-video select-none overflow-hidden rounded-lg shadow-2xl">
             <img id="lbImg" class="w-full h-full object-contain block transition-transform duration-150" draggable="false" />
             <svg id="lbSvg" viewBox="0 0 1920 1080" class="absolute inset-0 w-full h-full pointer-events-none transition-transform duration-150"></svg>
@@ -306,6 +474,18 @@
 
       <!-- Right Approval & Annotation Sidebar -->
       <aside class="w-84 max-w-[340px] bg-slate-900 border-l border-slate-800 p-4 flex flex-col gap-3.5 overflow-y-auto dark-scroll text-xs shrink-0">
+        <!-- Frame Metadata Card (Platform / Viewpoint / Split Group) -->
+        <div class="rounded-xl p-2.5 bg-slate-800/80 border border-slate-700/80 space-y-1 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Platform / Viewpoint</span>
+            <span id="lbMetaPlat" class="font-bold"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 shrink-0">Split Group</span>
+            <span id="lbMetaSplit" class="mono text-sky-300 truncate"></span>
+          </div>
+        </div>
+
         <!-- Review Status Banner Card -->
         <div id="reviewStatusCard" class="rounded-xl p-3 border text-xs">
           <div class="flex items-center justify-between gap-2">
@@ -391,7 +571,7 @@
             <span><span class="kbd">Z</span> <span data-i18n="kbdZoom">1×/2×/3×/4×</span></span>
             <span><span class="kbd">B</span> <span data-i18n="kbdBox">Toggle Box</span></span>
             <span><span class="kbd">D</span> <span data-i18n="kbdDraw">Draw Box</span></span>
-            <span><span class="kbd">E</span> <span data-i18n="kbdEnh">Contrast</span></span>
+            <span><span class="kbd">E</span> <span data-i18n="kbdEnh">Contrast +35%</span></span>
             <span><span class="kbd">Esc</span> <span data-i18n="kbdClose">Back to Grid</span></span>
           </div>
         </div>
@@ -447,7 +627,7 @@
   </div>
 
 <script>
-const VIEWER_VERSION = 'v2.2';
+const VIEWER_VERSION = 'v3.0';
 const DEFAULT_CLIENT_ID = '665069228764-ni5pq18dbqa1fqc84m66h9ou203qdpc1.apps.googleusercontent.com';
 const DEFAULT_FOLDER_ID = '1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu';
 let REVIEW_QUEUE_FILE_ID = '1VaIzX_vsQ9lwlOSFfZ4LrCyYrf7kD3d6';
@@ -455,6 +635,7 @@ let RECHECK_CONTROL_FILE_ID = '1xS4pX4qx0_4hcLkRE-jOeO_dan_UhND6';
 const APPROVALS_FILENAME = 'review_approvals.json';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
+const DRONE_TARGET_IMAGES = 600;
 
 let CFG = {
   clientId: localStorage.getItem('yolo26_gd_client_id') || DEFAULT_CLIENT_ID,
@@ -468,6 +649,9 @@ let TOKEN_CLIENT = null;
 let APPROVALS_FILE_ID = localStorage.getItem('yolo26_approvals_file_id') || '';
 
 let DS = null, STATUS = null, BATCH_MAP = {}, FILTERED = [], PAGE = 1, PER_PAGE = 60;
+let PLATFORM_FILTER = 'all';
+let LEDGER_PLATFORM = 'all';
+let GRID_DENSITY = Number(localStorage.getItem('yolo26_density') || '6');
 let LB_IDX = -1, LB_BOXES = [], SHOW_BOX = true, ZOOM_LVL = 1, ENHANCE = false;
 let DRAWING = false, DRAG_START = null, DRAG_CUR = null;
 let PAN_X = 0, PAN_Y = 0, PANNING = false, PAN_START = null;
@@ -475,7 +659,6 @@ let PAN_X = 0, PAN_Y = 0, PANNING = false, PAN_START = null;
 const FOLDER_INDEX_CACHE = new Map();
 const IMG_BLOB_CACHE = new Map();
 
-// Persistent review states: QUEUE (flagged) + APPROVED (map of "batch_0024/filename.jpg" -> ISO timestamp)
 let QUEUE = JSON.parse(localStorage.getItem('yolo26_queue_v1') || '[]');
 let APPROVED = JSON.parse(localStorage.getItem('yolo26_approved_v1') || '{}');
 let PREFS = JSON.parse(localStorage.getItem('yolo26_prefs_v2') || '{"autoNext":true,"skipRev":false}');
@@ -485,12 +668,13 @@ const I18N = {
   en: {
     appTitle: 'YOLO26 Chinese White Dolphin Dataset',
     tabOv: 'Overview & Ledger',
-    tabEx: 'BBox Approval Explorer',
+    tabEx: 'BBox Explorer',
+    tabAn: 'Analytics & Export',
     syncLive: 'Sync Live',
     queue: 'Queue',
     driveSetup: 'Drive Setup',
     bannerTitle: 'Direct Google Drive Connection (No Apps Script Required)',
-    bannerDesc: 'Sign in to connect directly to YOLO26_Dolphin_Dataset via Google Drive API v3 for realtime batch status, native 1920×1080 photos, and synced review approvals.',
+    bannerDesc: 'Sign in to connect directly to YOLO26_Dolphin_Dataset via Google Drive API v3 for realtime batch status, native 1920×1080 photos, Boat vs. Drone filtering, and synced review approvals.',
     signIn: 'Sign in with Google',
     connected: 'Google Connected ✓',
     apiKeyMode: 'API Key Mode',
@@ -499,42 +683,54 @@ const I18N = {
     kpiTotal: 'Total Images',
     kpiTotalSub: '1920×1080 Full HD',
     kpiPos: 'Positive Dolphins',
-    kpiPosSub: '70.0% of dataset',
     kpiBox: 'Tight BBoxes',
-    kpiBoxSub: 'Neon LLM verified',
     kpiBg: 'Marine BGs',
-    kpiBgSub: '30.0% hard-negative',
     kpiReviewed: 'QA Review Progress',
     kpiStage: 'Live Pipeline Stage',
+    boatModelTitle: 'Boat & DSLR Dataset',
+    droneModelTitle: 'Aerial 4K Drone Dataset',
+    exploreBoat: 'Explore Boat →',
+    exploreDrone: 'Explore Drone →',
+    boatShareLbl: 'Dataset Share & Multi-Dolphin Pods',
+    droneGoalLbl: 'Progress toward 600-image Drone Model Target',
     ledgerTitle: 'Batch Ledger (Realtime Direct from Google Drive)',
-    ledgerSub: 'Auto-refreshes every 30 seconds whenever a new 2-hour batch finishes',
-    startReviewBtn: 'Start Reviewing Pending Frames →',
-    openRoot: 'Open Root GDrive Folder',
+    ledgerSub: 'Auto-refreshes every 30 seconds · Filter by platform or jump directly to any batch',
+    ledgerSearchPh: 'Filter batch / notes…',
+    startReviewBtn: 'Review Pending →',
+    openRoot: 'Root GDrive',
     thBatch: 'Batch',
+    thPlatform: 'Platform',
     thCompleted: 'Completed (HKT)',
     thImages: 'Images',
     thPos: 'Pos / BBoxes',
     thBg: 'BG',
     thReview: 'Review Progress',
-    thLinks: 'Google Drive Direct Links',
+    thLinks: 'Google Drive Links',
     thExplore: 'Explore',
     emptyLedger: 'Connect Google Drive above to load live dataset batches.',
     backMain: 'Main',
     backToGrid: 'Back to Explorer',
     reviewNextUnrev: 'Review Next Unreviewed →',
+    exportCsv: 'Export CSV',
+    approvePage: '✓ Approve Page',
+    sortNewest: 'Newest First',
+    sortOldest: 'Oldest First',
+    sortBoxes: 'Most Boxes (Pods)',
+    sortName: 'Filename A–Z',
+    resetFilters: 'Reset',
     optAllFrames: 'All Frames',
     optPos: 'Positive Dolphins',
     optBg: 'Hard-Negative Backgrounds',
-    optMulti: 'Multi-Dolphin Pods',
+    optMulti: 'Multi-Dolphin Pods (2+)',
     revAll: 'All Review Statuses',
     revPending: 'Unreviewed Only (Pending)',
     revApproved: 'Approved ✓',
     revFlagged: 'Flagged in Queue ⚑',
-    searchPh: 'Search filename (e.g. c17_f0594)…',
+    searchPh: 'Search filename or split_group…',
     showBoxes: 'Show BBoxes',
     prev: 'Prev',
     next: 'Next',
-    enhanceBtn: 'Contrast',
+    enhanceBtn: 'Contrast +35%',
     lbDraw: '+ Draw',
     lbOpenGdriveShort: 'GDrive 1080p',
     btnApprove: 'Approve Frame (OK)',
@@ -558,7 +754,7 @@ const I18N = {
     kbdZoom: '1×/2×/3×/4×',
     kbdBox: 'Toggle Box',
     kbdDraw: 'Draw Box',
-    kbdEnh: 'Contrast',
+    kbdEnh: 'Contrast +35%',
     kbdClose: 'Back to Grid',
     authTitle: 'Direct Google Drive API v3 Setup (No Apps Script)',
     cancel: 'Cancel',
@@ -582,11 +778,11 @@ const I18N = {
     statusPendingSub: 'Not yet reviewed. Press A to approve or 1–4 to flag.',
     pillPending: '○ Pending',
     pillApproved: '✓ Approved',
-    runningBatch: 'Running Batch #',
-    idleBatch: 'Idle · Batch #',
+    runningBatch: 'Running ',
+    idleBatch: 'Idle · ',
     readyWord: 'Ready',
     subPrefix: 'verified 1920×1080 frames · Direct Google Drive API v3 · Updated',
-    subDefault: 'Direct Google Drive API v3 · Full-Size 1920×1080 Approval Studio',
+    subDefault: 'Direct Google Drive API v3 · Multi-Platform Boat & Drone QA Portal',
     progLabel: 'Filtered Review Progress',
     approvedWord: 'Approved',
     flaggedWord: 'Flagged',
@@ -598,17 +794,26 @@ const I18N = {
     scopeActive: 'Active Batches (b0018–latest)',
     scopeAll: 'All Batches (b0001–latest)',
     recheckArmed: 'Armed ✓ (Runs after next batch)',
-    recheckIdle: 'Idle'
+    recheckIdle: 'Idle',
+    anPlatTitle: 'Platform & Viewpoint Breakdown',
+    anPlatSub: 'Separate Boat vs. Drone datasets with single class 0: Dolphin',
+    anScaleTitle: 'Dolphin BBox Scale Distribution',
+    anScaleSub: 'Normalized box width across all verified positive annotations',
+    anExportTitle: 'Training Split & Export Hub',
+    anExportSub: 'Download clean platform-filtered manifests for separate Boat and Drone YOLO26 training runs (leak-free via split_group).',
+    anRecentTitle: 'Recent 12 Batches — Quality & Composition',
+    anRecentSub: 'Pos/BG balance, bounding box density, and platform tags'
   },
   zh: {
     appTitle: 'YOLO26 中華白海豚數據集',
     tabOv: '總覽與批次記錄',
-    tabEx: '標註框審核瀏覽器',
+    tabEx: '標註框瀏覽器',
+    tabAn: '分析與匯出',
     syncLive: '即時同步',
     queue: '待覆核',
     driveSetup: 'Drive 設定',
     bannerTitle: '直連 Google Drive API v3（無需 Apps Script）',
-    bannerDesc: '登入直連 YOLO26_Dolphin_Dataset，即時查看批次狀態、1920×1080 原圖並同步審核進度。',
+    bannerDesc: '登入直連 YOLO26_Dolphin_Dataset，即時查看批次狀態、1920×1080 原圖、船隻／無人機篩選並同步審核進度。',
     signIn: '登入 Google',
     connected: 'Google 已連線 ✓',
     apiKeyMode: 'API 金鑰模式',
@@ -617,18 +822,23 @@ const I18N = {
     kpiTotal: '總影像數',
     kpiTotalSub: '1920×1080 全高清',
     kpiPos: '海豚正樣本',
-    kpiPosSub: '佔數據集 70.0%',
     kpiBox: '精準標註框',
-    kpiBoxSub: 'Neon LLM 驗證',
     kpiBg: '海面負樣本',
-    kpiBgSub: '30.0% 難負樣本',
     kpiReviewed: '人工審核進度',
     kpiStage: '即時流程階段',
+    boatModelTitle: '船隻與單反數據集',
+    droneModelTitle: '4K 無人機航拍數據集',
+    exploreBoat: '瀏覽船隻影像 →',
+    exploreDrone: '瀏覽無人機影像 →',
+    boatShareLbl: '數據集佔比與多海豚群體',
+    droneGoalLbl: '無人機專用模型 600 張目標進度',
     ledgerTitle: '批次記錄表（即時讀取 Google Drive）',
-    ledgerSub: '每 30 秒自動檢查最新 2 小時批次進度並同步更新',
-    startReviewBtn: '開始審核待檢查影像 →',
-    openRoot: '開啟 Google Drive 主資料夾',
+    ledgerSub: '每 30 秒自動更新 · 支援平台篩選及快速跳轉',
+    ledgerSearchPh: '搜尋批次或備註…',
+    startReviewBtn: '審核待檢查影像 →',
+    openRoot: '主資料夾',
     thBatch: '批次',
+    thPlatform: '平台',
     thCompleted: '完成時間 (HKT)',
     thImages: '影像數',
     thPos: '正樣本 / 標註框',
@@ -640,19 +850,26 @@ const I18N = {
     backMain: '主頁',
     backToGrid: '返回瀏覽列表',
     reviewNextUnrev: '審核下一張未檢查影像 →',
+    exportCsv: '匯出 CSV',
+    approvePage: '✓ 通過本頁',
+    sortNewest: '最新優先',
+    sortOldest: '最舊優先',
+    sortBoxes: '最多標註框（群體）',
+    sortName: '檔名 A–Z',
+    resetFilters: '重設篩選',
     optAllFrames: '全部影像',
     optPos: '海豚正樣本',
     optBg: '海面難負樣本',
-    optMulti: '多海豚群體',
+    optMulti: '多海豚群體 (2+)',
     revAll: '全部審核狀態',
     revPending: '僅顯示未審核',
     revApproved: '已審核通過 ✓',
     revFlagged: '已標記待修正 ⚑',
-    searchPh: '搜尋檔名（例如 c17_f0594）…',
+    searchPh: '搜尋檔名或 split_group…',
     showBoxes: '顯示標註框',
     prev: '上一張',
     next: '下一張',
-    enhanceBtn: '增強對比',
+    enhanceBtn: '增強對比 +35%',
     lbDraw: '+ 繪製框',
     lbOpenGdriveShort: 'GDrive 原圖',
     btnApprove: '審核通過 (OK)',
@@ -676,7 +893,7 @@ const I18N = {
     kbdZoom: '1×/2×/3×/4×',
     kbdBox: '開關標註框',
     kbdDraw: '繪製標註框',
-    kbdEnh: '對比增強',
+    kbdEnh: '對比增強 +35%',
     kbdClose: '返回列表',
     authTitle: '直連 Google Drive API v3 設定（無需 Apps Script）',
     cancel: '取消',
@@ -700,11 +917,11 @@ const I18N = {
     statusPendingSub: '按 A 確認通過，或按 1–4 標記問題。',
     pillPending: '○ 待審核',
     pillApproved: '✓ 已審核',
-    runningBatch: '執行中 Batch #',
-    idleBatch: '待機中 · Batch #',
+    runningBatch: '執行中 ',
+    idleBatch: '待機中 · ',
     readyWord: '就緒',
     subPrefix: '張已驗證 1920×1080 影像 · 直連 Google Drive API v3 · 更新於',
-    subDefault: '直連 Google Drive API v3 · 1920×1080 原圖審核系統',
+    subDefault: '直連 Google Drive API v3 · 船隻與無人機多平台審核系統',
     progLabel: '目前篩選審核進度',
     approvedWord: '已通過',
     flaggedWord: '已標記',
@@ -716,13 +933,55 @@ const I18N = {
     scopeActive: '現行批次 (b0018–最新)',
     scopeAll: '全部批次 (b0001–最新)',
     recheckArmed: '已啟用 ✓（將於下次批次後執行）',
-    recheckIdle: '待機中'
+    recheckIdle: '待機中',
+    anPlatTitle: '平台與拍攝視角分佈',
+    anPlatSub: '船隻與無人機分開標記，統一單一類別 0: Dolphin',
+    anScaleTitle: '海豚標註框尺度分佈',
+    anScaleSub: '所有已驗證正樣本標註框之歸一化寬度分佈',
+    anExportTitle: '訓練分割與匯出中心',
+    anExportSub: '一鍵匯出船隻或無人機專用清單（含 split_group 防資料洩漏）。',
+    anRecentTitle: '最近 12 批次品質與組成概覽',
+    anRecentSub: '正負樣本比例、標註框密度及平台標記'
   }
 };
 
 const $ = id => document.getElementById(id);
 function t(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
 function recKey(r) { return `batch_${String(r.b).padStart(4, '0')}/${r.f}`; }
+
+// Platform / Viewpoint / SplitGroup Helpers (works with dataset_index.json v11.4+ and older records)
+function getPlatform(r) {
+  if (r.platform) return r.platform;
+  const b = BATCH_MAP[r.b];
+  if (b && b.platform) return b.platform;
+  if (/_d202\d{5}_/.test(r.f || '')) return 'drone';
+  return 'boat';
+}
+function getViewpoint(r) {
+  if (r.viewpoint) return r.viewpoint;
+  return getPlatform(r) === 'drone' ? 'drone_nadir' : 'boat';
+}
+function getSplitGroup(r) {
+  if (r.split_group) return r.split_group;
+  return `batch_${String(r.b).padStart(4, '0')}`;
+}
+function getBatchPlatform(b) {
+  if (b.platform) return b.platform;
+  if (b.num === 72 || b.num === 74 || b.num === 75 || b.num === 76) return 'drone';
+  return 'boat';
+}
+function formatPlatformBadge(r, compact = false) {
+  const plat = getPlatform(r);
+  const vp = getViewpoint(r);
+  if (plat === 'drone') {
+    const isObl = vp === 'drone_oblique';
+    const cls = isObl ? 'bg-fuchsia-600/95 text-white' : 'bg-violet-600/95 text-white';
+    const txt = compact ? (isObl ? 'DRONE·OBL' : 'DRONE·NAD') : (isObl ? '🚁 DRONE · Oblique' : '🚁 DRONE · Nadir');
+    return { cls, txt };
+  }
+  return { cls: 'bg-sky-600/90 text-white', txt: compact ? 'BOAT' : '🚤 BOAT' };
+}
+
 function getFlagForRecord(r) {
   const batch = `batch_${String(r.b).padStart(4, '0')}`;
   return QUEUE.find(x => x.batch === batch && x.file === r.f) || null;
@@ -750,6 +1009,13 @@ function toggleLang() {
   applyLang();
 }
 
+function formatStatusLabel(s) {
+  if (!s) return t('notConnected');
+  const running = s.status === 'running';
+  const batchRef = s.active_batch || s.last_completed_batch || (s.last_batch && s.last_batch.id) || (s.total_batches ? `batch_${String(s.total_batches).padStart(4, '0')}` : '');
+  return running ? `${t('runningBatch')}${batchRef}` : `${t('idleBatch')}${batchRef} ${t('readyWord')}`;
+}
+
 function applyLang() {
   document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
@@ -757,18 +1023,14 @@ function applyLang() {
   if ($('btnLang')) $('btnLang').textContent = LANG === 'zh' ? 'English' : '繁體中文';
   updateAuthUI();
   renderRecheckUI();
-  if (STATUS) {
-    const running = STATUS.status === 'running';
-    $('statusText').textContent = running ? `${t('runningBatch')}${STATUS.active_batch ?? STATUS.last_batch?.num ?? STATUS.current_batch ?? ''}` : `${t('idleBatch')}${STATUS.active_batch ?? STATUS.last_batch?.num ?? STATUS.current_batch ?? ''} ${t('readyWord')}`;
-  } else {
-    $('statusText').textContent = t('notConnected');
-  }
+  $('statusText').textContent = STATUS ? formatStatusLabel(STATUS) : t('notConnected');
   if (DS) {
     $('subTitle').textContent = `${VIEWER_VERSION} · ${DS.total_images.toLocaleString()} ${t('subPrefix')} ${DS.updated_at_hkt}`;
     updateGlobalKPIs();
     renderLedger();
     populateBatchSelect();
     renderGrid();
+    renderAnalytics();
     if (LB_IDX >= 0) renderLbStatusUI();
   } else {
     $('subTitle').textContent = `${VIEWER_VERSION} · ${t('subDefault')}`;
@@ -788,15 +1050,16 @@ function openModal(id) {
 function closeModal(id) { $(id).classList.add('hidden'); }
 
 function switchTab(tab) {
-  $('secOv').classList.toggle('hidden', tab !== 'ov');
-  $('secEx').classList.toggle('hidden', tab !== 'ex');
-  $('tabOv').className = tab === 'ov' ? 'px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
-  $('tabEx').className = tab === 'ex' ? 'px-3.5 py-1.5 rounded-lg bg-white text-sky-700 shadow-xs' : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
-  if ($('tabOvM')) {
-    $('tabOvM').className = tab === 'ov' ? 'flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200' : 'flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200';
-    $('tabExM').className = tab === 'ex' ? 'flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200' : 'flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200';
-  }
+  ['ov', 'ex', 'an'].forEach(k => {
+    const sec = $('sec' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (sec) sec.classList.toggle('hidden', tab !== k);
+    const btn = $('tab' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (btn) btn.className = tab === k ? 'px-3.5 py-1.5 rounded-lg seg-active' : 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+    const btnM = $('tab' + k.charAt(0).toUpperCase() + k.slice(1) + 'M');
+    if (btnM) btnM.className = tab === k ? 'flex-1 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200' : 'flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200';
+  });
   if (tab === 'ex' && DS) renderGrid();
+  if (tab === 'an' && DS) renderAnalytics();
 }
 
 function backToMainFromLb() { closeLb(); switchTab('ov'); }
@@ -921,7 +1184,6 @@ async function syncQueueFromDrive() {
         if (ym) cur.yolo = ym[1];
       }
     }
-    // Treat Google Drive bb_review_queue.md as source of truth so resolved items clear immediately
     if (parsed.length || md.includes('Pending Items:** 0') || md.includes('- [x]')) {
       QUEUE = parsed;
       localStorage.setItem('yolo26_queue_v1', JSON.stringify(QUEUE));
@@ -970,7 +1232,7 @@ function scheduleSaveApprovalsToDrive() {
       } else {
         const boundary = '-------yolo26bndry99';
         const meta = JSON.stringify({ name: APPROVALS_FILENAME, parents: [CFG.folderId], mimeType: 'application/json' });
-        const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+        const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${payload}\r\n--${boundary}--`;
         const resp = await driveFetch(`${DRIVE_UPLOAD_API}/files?uploadType=multipart&fields=id`, {
           method: 'POST',
           headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
@@ -995,13 +1257,13 @@ async function syncStatus() {
     const f = await findLatestFile(CFG.folderId, 'pipeline_status.json');
     if (!f) return;
     const s = await downloadJsonFile(f.id);
-    const prevBatch = STATUS?.last_batch?.num || 0;
+    const prevTotal = STATUS?.total_batches || 0;
     STATUS = s;
     const running = s.status === 'running';
     $('statusDot').className = 'w-2 h-2 rounded-full ' + (running ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500');
-    $('statusText').textContent = running ? `${t('runningBatch')}${s.active_batch ?? s.last_batch?.num ?? s.current_batch ?? ''}` : `${t('idleBatch')}${s.active_batch ?? s.last_batch?.num ?? s.current_batch ?? ''} ${t('readyWord')}`;
+    $('statusText').textContent = formatStatusLabel(s);
     $('kStage').textContent = s.active_stage || 'Idle';
-    if (DS && s.last_batch && s.last_batch.num > prevBatch && prevBatch > 0) syncDataset();
+    if (DS && s.total_batches && s.total_batches > prevTotal && prevTotal > 0) syncDataset();
   } catch (e) {
     $('connectBanner').classList.remove('hidden');
     $('bannerMsg').textContent = 'Google Drive sync error: ' + e.message;
@@ -1023,6 +1285,7 @@ async function syncDataset() {
     renderLedger();
     populateBatchSelect();
     applyFilter();
+    renderAnalytics();
   } catch (e) {
     $('connectBanner').classList.remove('hidden');
     $('bannerMsg').textContent = 'Google Drive index error: ' + e.message;
@@ -1030,7 +1293,6 @@ async function syncDataset() {
 }
 
 let RECHECK_CTRL = { recheck_all_after_next_batch: false, scope: 'all_active', last_completed_at: null };
-
 function renderRecheckUI() {
   if (!$('chkRecheckAll')) return;
   const armed = Boolean(RECHECK_CTRL.recheck_all_after_next_batch);
@@ -1042,7 +1304,6 @@ function renderRecheckUI() {
     ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white border border-indigo-700'
     : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
 }
-
 async function syncRecheckControl() {
   if (!canCallDrive()) return;
   try {
@@ -1055,17 +1316,13 @@ async function syncRecheckControl() {
     }
   } catch (_) {}
 }
-
 async function saveRecheckControl() {
   RECHECK_CTRL.recheck_all_after_next_batch = $('chkRecheckAll').checked;
   RECHECK_CTRL.scope = $('selRecheckScope').value;
   RECHECK_CTRL.trigger_requested_at = RECHECK_CTRL.recheck_all_after_next_batch ? new Date().toISOString() : null;
   RECHECK_CTRL.updated_by = 'viewer_' + VIEWER_VERSION;
   renderRecheckUI();
-  if (!hasValidToken()) {
-    $('recheckSyncMsg').textContent = 'Sign in to sync';
-    return;
-  }
+  if (!hasValidToken()) { $('recheckSyncMsg').textContent = 'Sign in to sync'; return; }
   $('recheckSyncMsg').textContent = 'Saving…';
   try {
     await driveFetch(`${DRIVE_UPLOAD_API}/files/${RECHECK_CONTROL_FILE_ID}?uploadType=media`, {
@@ -1089,23 +1346,100 @@ function syncAll() {
   syncDataset();
 }
 
+function computeDatasetStats() {
+  const s = {
+    total: 0, pos: 0, bg: 0, boxes: 0, multi: 0,
+    boat: 0, boatPos: 0, boatBoxes: 0, boatMulti: 0,
+    drone: 0, dronePos: 0, droneBoxes: 0, droneMulti: 0,
+    nadir: 0, oblique: 0,
+    app: 0, flg: 0,
+    scales: { tiny: 0, small: 0, med: 0, large: 0 },
+    splitGroups: { boat: new Set(), drone: new Set() }
+  };
+  if (!DS) return s;
+  DS.records.forEach(r => {
+    s.total++;
+    const bx = r.bx || [];
+    const isPos = bx.length > 0;
+    const isMulti = bx.length >= 2;
+    const plat = getPlatform(r);
+    const vp = getViewpoint(r);
+    if (isPos) s.pos++; else s.bg++;
+    s.boxes += bx.length;
+    if (isMulti) s.multi++;
+    if (plat === 'drone') {
+      s.drone++;
+      if (isPos) s.dronePos++;
+      s.droneBoxes += bx.length;
+      if (isMulti) s.droneMulti++;
+      if (vp === 'drone_oblique') s.oblique++; else s.nadir++;
+      s.splitGroups.drone.add(getSplitGroup(r));
+    } else {
+      s.boat++;
+      if (isPos) s.boatPos++;
+      s.boatBoxes += bx.length;
+      if (isMulti) s.boatMulti++;
+      s.splitGroups.boat.add(getSplitGroup(r));
+    }
+    bx.forEach(b => {
+      const w = b[3] || 0;
+      if (w < 0.025) s.scales.tiny++;
+      else if (w < 0.06) s.scales.small++;
+      else if (w < 0.15) s.scales.med++;
+      else s.scales.large++;
+    });
+    const st = getReviewState(r);
+    if (st.type === 'flagged') s.flg++;
+    else if (st.type === 'approved') s.app++;
+  });
+  return s;
+}
+
 function updateGlobalKPIs() {
   if (!DS) return;
-  $('kTotal').textContent = DS.total_images.toLocaleString();
-  $('kPos').textContent = DS.total_positives.toLocaleString();
-  $('kBox').textContent = DS.total_boxes.toLocaleString();
-  $('kBg').textContent = DS.total_backgrounds.toLocaleString();
+  const s = computeDatasetStats();
+  const posPct = s.total ? ((s.pos / s.total) * 100).toFixed(1) : '0.0';
+  const bgPct = s.total ? ((s.bg / s.total) * 100).toFixed(1) : '0.0';
+  $('kTotal').textContent = s.total.toLocaleString();
+  $('kPos').textContent = s.pos.toLocaleString();
+  $('kPosSub').textContent = `${posPct}% of dataset`;
+  $('kBox').textContent = s.boxes.toLocaleString();
+  $('kBoxSub').textContent = `${s.multi.toLocaleString()} pod frames`;
+  $('kBg').textContent = s.bg.toLocaleString();
+  $('kBgSub').textContent = `${bgPct}% hard-negative`;
   $('kUpd').textContent = DS.updated_at_hkt;
-  let app = 0, flg = 0;
-  DS.records.forEach(r => {
-    const st = getReviewState(r);
-    if (st.type === 'flagged') flg++;
-    else if (st.type === 'approved') app++;
+
+  const rev = s.app + s.flg;
+  const revPct = s.total ? ((rev / s.total) * 100).toFixed(1) : '0.0';
+  $('kRev').textContent = `${rev.toLocaleString()} (${revPct}%)`;
+  $('kRevSub').textContent = `${s.app} ${t('approvedWord')} · ${s.flg} ${t('flaggedWord')}`;
+
+  // Platform Split Cards
+  const boatPct = s.total ? ((s.boat / s.total) * 100).toFixed(1) : '0.0';
+  $('boatStatsLine').textContent = `${s.boat.toLocaleString()} frames · ${s.boatPos.toLocaleString()} pos · ${s.boatBoxes.toLocaleString()} boxes · ${s.boatMulti.toLocaleString()} pods`;
+  $('boatSharePct').textContent = `${boatPct}% of dataset`;
+  $('boatShareBar').style.width = `${boatPct}%`;
+
+  const droneGoalPct = Math.min(100, (s.drone / DRONE_TARGET_IMAGES) * 100).toFixed(1);
+  $('droneStatsLine').textContent = `${s.drone.toLocaleString()} frames (${s.nadir} nadir · ${s.oblique} oblique) · ${s.dronePos.toLocaleString()} pos · ${s.droneBoxes.toLocaleString()} boxes`;
+  $('droneGoalPct').textContent = `${s.drone} / ${DRONE_TARGET_IMAGES} (${droneGoalPct}%)`;
+  $('droneGoalBar').style.width = `${droneGoalPct}%`;
+
+  // Explorer Segmented Switcher Counts
+  $('cntAll').textContent = s.total.toLocaleString();
+  $('cntBoat').textContent = s.boat.toLocaleString();
+  $('cntDrone').textContent = s.drone.toLocaleString();
+  $('cntNadir').textContent = s.nadir.toLocaleString();
+  $('cntOblique').textContent = s.oblique.toLocaleString();
+}
+
+function setLedgerPlatform(plat) {
+  LEDGER_PLATFORM = plat;
+  ['All', 'Boat', 'Drone'].forEach(k => {
+    const el = $('lPlat' + k);
+    if (el) el.className = (plat === k.toLowerCase()) ? 'px-2.5 py-1 rounded-md seg-active' : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900';
   });
-  const rev = app + flg;
-  const pct = DS.total_images ? ((rev / DS.total_images) * 100).toFixed(1) : '0.0';
-  $('kRev').textContent = `${rev.toLocaleString()} (${pct}%)`;
-  $('kRevSub').textContent = `${app} ${t('approvedWord')} · ${flg} ${t('flaggedWord')}`;
+  renderLedger();
 }
 
 function renderLedger() {
@@ -1118,19 +1452,38 @@ function renderLedger() {
     if (st.type === 'flagged') perBatch[r.b].flg++;
     else if (st.type === 'approved') perBatch[r.b].app++;
   });
-  const rows = [...DS.batches].reverse().map(b => {
+  const q = ($('ledgerSearch')?.value || '').trim().toLowerCase();
+  const list = [...DS.batches].reverse().filter(b => {
+    const bp = getBatchPlatform(b);
+    if (LEDGER_PLATFORM !== 'all' && bp !== LEDGER_PLATFORM) return false;
+    if (q) {
+      const hay = `${b.id} ${b.date || ''} ${b.clips || ''} ${b.notes || ''} ${bp}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!list.length) {
+    $('ledgerBody').innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">No batches match current filter.</td></tr>`;
+    return;
+  }
+  const rows = list.map(b => {
     const st = perBatch[b.num] || { app: 0, flg: 0, tot: b.total };
     const rev = st.app + st.flg;
     const pctApp = st.tot ? (st.app / st.tot) * 100 : 0;
     const pctFlg = st.tot ? (st.flg / st.tot) * 100 : 0;
+    const bp = getBatchPlatform(b);
+    const platPill = bp === 'drone'
+      ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">🚁 DRONE</span>`
+      : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">🚤 BOAT</span>`;
     return `
     <tr class="hover:bg-slate-50">
       <td class="px-3.5 py-2.5 font-bold mono">${b.id}</td>
+      <td class="px-3.5 py-2.5">${platPill}</td>
       <td class="px-3.5 py-2.5 text-slate-600">${b.date || '—'}</td>
       <td class="px-3.5 py-2.5 text-right font-semibold">${b.total}</td>
       <td class="px-3.5 py-2.5 text-right text-emerald-700 font-semibold">${b.pos} / ${b.boxes}</td>
       <td class="px-3.5 py-2.5 text-right text-slate-600">${b.bg}</td>
-      <td class="px-3.5 py-2.5 min-w-[140px]">
+      <td class="px-3.5 py-2.5 min-w-[130px]">
         <div class="flex items-center justify-between text-[10px] mono mb-0.5">
           <span class="text-emerald-700 font-semibold">✓${st.app}</span>
           <span class="text-rose-600 font-semibold">⚑${st.flg}</span>
@@ -1145,7 +1498,6 @@ function renderLedger() {
         <a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline" href="https://drive.google.com/drive/folders/${b.folder}">Folder</a>
         <a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline" href="https://drive.google.com/drive/folders/${b.images}">images/</a>
         <a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline" href="https://drive.google.com/drive/folders/${b.labels}">labels/</a>
-        ${b.grid ? `<a target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline" href="https://drive.google.com/file/d/${b.grid}/view">grid</a>` : ''}
       </td>
       <td class="px-3.5 py-2.5">
         <button onclick="jumpBatch(${b.num})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold">${t('exploreBtn')}</button>
@@ -1158,15 +1510,62 @@ function renderLedger() {
 function populateBatchSelect() {
   const cur = $('fBatch').value;
   $('fBatch').innerHTML = `<option value="all">${t('allBatches')} (${DS.batches.length})</option>` +
-    [...DS.batches].reverse().map(b => `<option value="${b.num}">${b.id} (${b.total})</option>`).join('');
+    [...DS.batches].reverse().map(b => {
+      const tag = getBatchPlatform(b) === 'drone' ? '🚁 DRONE' : '🚤 BOAT';
+      return `<option value="${b.num}">${b.id} · ${tag} (${b.total})</option>`;
+    }).join('');
   if (cur) $('fBatch').value = cur;
+}
+
+function setPlatformFilter(pf) {
+  PLATFORM_FILTER = pf;
+  const map = { all: 'fpAll', boat: 'fpBoat', drone: 'fpDrone', drone_nadir: 'fpNadir', drone_oblique: 'fpOblique' };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = $(id);
+    if (el) el.className = (k === pf) ? 'px-2.5 py-1 rounded-lg seg-active' : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900';
+  });
+  applyFilter();
+}
+
+function jumpPlatform(pf) {
+  $('fBatch').value = 'all';
+  $('fClass').value = 'all';
+  $('fReview').value = 'all';
+  $('fSearch').value = '';
+  switchTab('ex');
+  setPlatformFilter(pf);
 }
 
 function jumpBatch(num) {
   $('fBatch').value = String(num);
   $('fReview').value = 'all';
+  PLATFORM_FILTER = 'all';
+  setPlatformFilter('all');
   switchTab('ex');
-  applyFilter();
+}
+
+function resetAllFilters() {
+  $('fBatch').value = 'all';
+  $('fClass').value = 'all';
+  $('fReview').value = 'all';
+  $('fSearch').value = '';
+  $('fSort').value = 'newest';
+  setPlatformFilter('all');
+}
+
+function setDensity(cols) {
+  GRID_DENSITY = cols;
+  localStorage.setItem('yolo26_density', String(cols));
+  [6, 4, 3].forEach(c => {
+    const el = $('den' + c);
+    if (el) el.className = (c === cols) ? 'px-2 py-1 rounded-md seg-active mono text-[11px]' : 'px-2 py-1 rounded-md text-slate-600 mono text-[11px]';
+  });
+  const clsMap = {
+    6: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3',
+    4: 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4',
+    3: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'
+  };
+  $('grid').className = clsMap[cols] || clsMap[6];
 }
 
 function startReviewPending() {
@@ -1187,8 +1586,15 @@ function openNextUnreviewed() {
 function applyFilter() {
   if (!DS) return;
   const fb = $('fBatch').value, fc = $('fClass').value, fr = $('fReview').value, q = $('fSearch').value.trim().toLowerCase();
+  const sortMode = $('fSort').value || 'newest';
   FILTERED = DS.records.filter(r => {
     if (fb !== 'all' && String(r.b) !== fb) return false;
+    const plat = getPlatform(r);
+    const vp = getViewpoint(r);
+    if (PLATFORM_FILTER === 'boat' && plat !== 'boat') return false;
+    if (PLATFORM_FILTER === 'drone' && plat !== 'drone') return false;
+    if (PLATFORM_FILTER === 'drone_nadir' && (plat !== 'drone' || vp !== 'drone_nadir')) return false;
+    if (PLATFORM_FILTER === 'drone_oblique' && (plat !== 'drone' || vp !== 'drone_oblique')) return false;
     if (fc === 'pos' && r.bx.length === 0) return false;
     if (fc === 'bg' && r.bx.length > 0) return false;
     if (fc === 'multi' && r.bx.length < 2) return false;
@@ -1196,9 +1602,17 @@ function applyFilter() {
     if (fr === 'pending' && st.type !== 'pending') return false;
     if (fr === 'approved' && st.type !== 'approved') return false;
     if (fr === 'flagged' && st.type !== 'flagged') return false;
-    if (q && !r.f.toLowerCase().includes(q)) return false;
+    if (q) {
+      const hay = `${r.f} ${getSplitGroup(r)} ${plat} ${vp}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
-  }).reverse();
+  });
+
+  if (sortMode === 'newest') FILTERED.reverse();
+  else if (sortMode === 'boxes_desc') FILTERED.sort((a, b) => (b.bx.length - a.bx.length) || (b.b - a.b));
+  else if (sortMode === 'name_asc') FILTERED.sort((a, b) => a.f.localeCompare(b.f));
+
   PAGE = 1;
   renderGrid();
 }
@@ -1206,6 +1620,13 @@ function applyFilter() {
 function pageNav(d) {
   const max = Math.max(1, Math.ceil(FILTERED.length / PER_PAGE));
   PAGE = Math.min(max, Math.max(1, PAGE + d));
+  renderGrid();
+  window.scrollTo(0, 0);
+}
+function jumpToPage(val) {
+  const max = Math.max(1, Math.ceil(FILTERED.length / PER_PAGE));
+  const n = Math.min(max, Math.max(1, parseInt(val, 10) || 1));
+  PAGE = n;
   renderGrid();
   window.scrollTo(0, 0);
 }
@@ -1229,12 +1650,19 @@ function renderGrid() {
   updateExplorerProgress();
   const max = Math.max(1, Math.ceil(FILTERED.length / PER_PAGE));
   $('gridInfo').textContent = `${FILTERED.length.toLocaleString()} ${t('framesUnit')}`;
-  $('pageLbl').textContent = `${PAGE}/${max}`;
+  $('pageJump').value = PAGE;
+  $('pageJump').max = max;
+  $('pageMaxLbl').textContent = `/ ${max}`;
   const show = $('tBoxes').checked;
   const slice = FILTERED.slice((PAGE - 1) * PER_PAGE, PAGE * PER_PAGE);
+  if (!slice.length) {
+    $('grid').innerHTML = `<div class="col-span-full py-16 text-center text-slate-400 text-sm">No frames match your current filter. <button onclick="resetAllFilters()" class="text-sky-600 font-semibold hover:underline ml-1">Reset filters</button></div>`;
+    return;
+  }
   $('grid').innerHTML = slice.map((r, i) => {
     const idx = (PAGE - 1) * PER_PAGE + i;
     const st = getReviewState(r);
+    const pb = formatPlatformBadge(r, true);
     let borderCls = 'border border-slate-200';
     let footerCls = 'text-slate-700';
     let statusBadge = '';
@@ -1248,6 +1676,7 @@ function renderGrid() {
       footerCls = 'bg-emerald-50/70 text-emerald-900 font-medium';
       statusBadge = `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm bg-emerald-600 text-white">✓ ${t('tagApproved')}</span>`;
     }
+    const bxBadgeCls = r.bx.length >= 2 ? 'bg-amber-500 text-white' : (r.bx.length ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-white');
     const svg = show && r.bx.length
       ? `<svg viewBox="0 0 1920 1080" class="absolute inset-0 w-full h-full pointer-events-none">${r.bx.map(b => `<rect x="${(b[1] - b[3] / 2) * 1920}" y="${(b[2] - b[4] / 2) * 1080}" width="${b[3] * 1920}" height="${b[4] * 1080}" fill="none" stroke="#10b981" stroke-width="10"/>`).join('')}</svg>`
       : '';
@@ -1255,11 +1684,123 @@ function renderGrid() {
       <div class="relative aspect-video bg-slate-900">
         <img src="data:image/webp;base64,${r.t}" loading="lazy" class="w-full h-full object-cover" />
         ${svg}
-        <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] mono">b${String(r.b).padStart(4, '0')}</span>
-        <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${r.bx.length ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-white'}">${r.bx.length ? r.bx.length + 'bx' : 'BG'}</span>
+        <div class="absolute top-1 left-1 flex items-center gap-1">
+          <span class="px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] mono">b${String(r.b).padStart(4, '0')}</span>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-tight ${pb.cls}">${pb.txt}</span>
+        </div>
+        <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${bxBadgeCls}">${r.bx.length ? r.bx.length + 'bx' : 'BG'}</span>
         ${statusBadge}
       </div>
       <div class="px-2 py-1.5 text-[11px] mono truncate ${footerCls}">${r.f}</div>
+    </div>`;
+  }).join('');
+}
+
+function approveCurrentPage() {
+  const slice = FILTERED.slice((PAGE - 1) * PER_PAGE, PAGE * PER_PAGE);
+  if (!slice.length) return;
+  if (!confirm(`Mark all ${slice.length} frames on page ${PAGE} as Approved?`)) return;
+  const ts = new Date().toISOString();
+  slice.forEach(r => {
+    if (!getFlagForRecord(r)) APPROVED[recKey(r)] = ts;
+  });
+  scheduleSaveApprovalsToDrive();
+  renderGrid();
+  updateGlobalKPIs();
+  renderLedger();
+}
+
+function downloadTextFile(filename, content, mime = 'text/csv;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportFilteredCsv() {
+  const header = 'batch,filename,platform,viewpoint,split_group,boxes,review_status\n';
+  const body = FILTERED.map(r => {
+    const b = `batch_${String(r.b).padStart(4, '0')}`;
+    const st = getReviewState(r).type;
+    return `${b},${r.f},${getPlatform(r)},${getViewpoint(r)},${getSplitGroup(r)},${r.bx.length},${st}`;
+  }).join('\n');
+  downloadTextFile(`yolo26_filtered_${PLATFORM_FILTER}_${FILTERED.length}frames.csv`, header + body + '\n');
+}
+
+function exportPlatformManifest(target) {
+  if (!DS) return;
+  if (target === 'all') {
+    const s = computeDatasetStats();
+    const summary = {
+      exported_at: new Date().toISOString(),
+      viewer_version: VIEWER_VERSION,
+      total_batches: DS.batches.length,
+      total_images: s.total,
+      boat_images: s.boat,
+      drone_images: s.drone,
+      drone_nadir: s.nadir,
+      drone_oblique: s.oblique,
+      positives: s.pos,
+      backgrounds: s.bg,
+      total_boxes: s.boxes,
+      multi_dolphin_frames: s.multi,
+      scale_distribution: s.scales,
+      unique_split_groups: { boat: s.splitGroups.boat.size, drone: s.splitGroups.drone.size }
+    };
+    downloadTextFile('yolo26_dataset_summary.json', JSON.stringify(summary, null, 2), 'application/json;charset=utf-8');
+    return;
+  }
+  const rows = DS.records.filter(r => getPlatform(r) === target);
+  const header = 'batch,filename,platform,viewpoint,split_group,boxes,status\n';
+  const body = rows.map(r => `batch_${String(r.b).padStart(4, '0')},${r.f},${getPlatform(r)},${getViewpoint(r)},${getSplitGroup(r)},${r.bx.length},${r.bx.length ? 'pos' : 'bg'}`).join('\n');
+  downloadTextFile(`yolo26_${target}_manifest_${rows.length}frames.csv`, header + body + '\n');
+}
+
+function renderAnalytics() {
+  if (!DS) return;
+  const s = computeDatasetStats();
+  const barRow = (label, val, tot, colorCls, sub = '') => {
+    const pct = tot ? ((val / tot) * 100).toFixed(1) : '0.0';
+    return `<div>
+      <div class="flex justify-between mb-1"><span class="font-semibold text-slate-700">${label}</span><span class="mono text-slate-600">${val.toLocaleString()} (${pct}%) ${sub}</span></div>
+      <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${colorCls}" style="width:${pct}%"></div></div>
+    </div>`;
+  };
+  $('anPlatBars').innerHTML =
+    barRow('🚤 Boat / DSLR', s.boat, s.total, 'bg-sky-500') +
+    barRow('🚁 Drone — Nadir (Top-Down)', s.nadir, s.total, 'bg-violet-600') +
+    barRow('🚁 Drone — Oblique (Angled)', s.oblique, s.total, 'bg-fuchsia-500') +
+    barRow('🐬 Multi-Dolphin Pods (2+)', s.multi, s.pos || 1, 'bg-amber-500', 'of pos');
+
+  $('anScaleBars').innerHTML =
+    barRow('Tiny (< 2.5% width · <48px)', s.scales.tiny, s.boxes || 1, 'bg-rose-500') +
+    barRow('Small (2.5–6% · 48–115px)', s.scales.small, s.boxes || 1, 'bg-amber-500') +
+    barRow('Medium (6–15% · 115–288px)', s.scales.med, s.boxes || 1, 'bg-emerald-500') +
+    barRow('Large (> 15% · >288px)', s.scales.large, s.boxes || 1, 'bg-sky-600');
+
+  $('anSplitSummary').innerHTML = `
+    <div class="flex justify-between"><span>Boat split_groups:</span><span class="font-bold text-sky-700">${s.splitGroups.boat.size}</span></div>
+    <div class="flex justify-between"><span>Drone split_groups:</span><span class="font-bold text-violet-700">${s.splitGroups.drone.size}</span></div>
+    <div class="flex justify-between"><span>Avg boxes / positive:</span><span class="font-bold text-emerald-700">${s.pos ? (s.boxes / s.pos).toFixed(2) : '0.00'}</span></div>
+    <div class="flex justify-between"><span>Single class map:</span><span class="font-bold text-slate-800">0: Dolphin</span></div>
+  `;
+
+  const recent = [...DS.batches].reverse().slice(0, 12);
+  $('anRecentGrid').innerHTML = recent.map(b => {
+    const bp = getBatchPlatform(b);
+    const pill = bp === 'drone' ? 'bg-violet-100 text-violet-800' : 'bg-sky-100 text-sky-800';
+    return `<div onclick="jumpBatch(${b.num})" class="p-3 rounded-xl border border-slate-200 hover:border-sky-300 cursor-pointer bg-slate-50/50 hover:bg-white transition space-y-1.5">
+      <div class="flex items-center justify-between">
+        <span class="font-bold mono text-slate-900">${b.id}</span>
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${pill}">${bp.toUpperCase()}</span>
+      </div>
+      <div class="text-[11px] text-slate-500">${b.date || '—'}</div>
+      <div class="flex justify-between text-[11px] mono pt-1 border-t border-slate-200/70">
+        <span class="text-emerald-700 font-semibold">${b.pos}p / ${b.boxes}bx</span>
+        <span class="text-slate-600">${b.bg}bg</span>
+      </div>
     </div>`;
   }).join('');
 }
@@ -1365,6 +1906,7 @@ async function openLb(idx) {
   LB_IDX = idx;
   const r = FILTERED[idx];
   const b = BATCH_MAP[r.b] || {};
+  const pb = formatPlatformBadge(r, false);
   LB_BOXES = r.bx.map(x => [...x]);
   ZOOM_LVL = 1;
   PAN_X = 0; PAN_Y = 0;
@@ -1373,6 +1915,10 @@ async function openLb(idx) {
   $('lbStage').classList.remove('draw-cursor');
   $('lb').classList.remove('hidden');
   $('lbBatch').textContent = b.id || `batch_${String(r.b).padStart(4, '0')}`;
+  $('lbPlatPill').className = `px-2 py-0.5 rounded font-bold text-[11px] shrink-0 ${pb.cls}`;
+  $('lbPlatPill').textContent = pb.txt;
+  $('lbMetaPlat').textContent = pb.txt;
+  $('lbMetaSplit').textContent = getSplitGroup(r);
   $('lbFile').textContent = r.f;
   $('lbPosCounter').textContent = `${idx + 1} / ${FILTERED.length}`;
   $('lbRes').textContent = '1920×1080…';
@@ -1400,7 +1946,6 @@ async function openLb(idx) {
     $('lbRes').textContent = 'Preview';
   }
 
-  // Prefetch neighbors
   if (FILTERED[idx + 1]) fetchFullGDriveImage(FILTERED[idx + 1]);
   if (FILTERED[idx - 1]) fetchFullGDriveImage(FILTERED[idx - 1]);
   if (FILTERED[idx + 2]) fetchFullGDriveImage(FILTERED[idx + 2]);
@@ -1421,26 +1966,22 @@ function toggleLbBox() {
   $('btnB').className = 'px-2.5 py-1.5 rounded-lg font-semibold ' + (SHOW_BOX ? 'bg-emerald-600' : 'bg-slate-800 hover:bg-slate-700');
   renderLbBoxes();
 }
-
 function cycleZoom() {
   const levels = [1, 2, 3, 4];
   ZOOM_LVL = levels[(levels.indexOf(ZOOM_LVL) + 1) % levels.length];
   if (ZOOM_LVL === 1) { PAN_X = 0; PAN_Y = 0; }
   applyZoom();
 }
-
 function toggleEnhance() {
   ENHANCE = !ENHANCE;
   $('lbImg').classList.toggle('enhance-on', ENHANCE);
   $('btnE').className = 'px-2.5 py-1.5 rounded-lg ' + (ENHANCE ? 'bg-sky-600 font-semibold' : 'bg-slate-800 hover:bg-slate-700');
 }
-
 function toggleDraw() {
   DRAWING = !DRAWING;
   $('btnD').className = 'px-2.5 py-1.5 rounded-lg ' + (DRAWING ? 'bg-amber-600 font-semibold' : 'bg-slate-800 hover:bg-slate-700');
   $('lbStage').classList.toggle('draw-cursor', DRAWING);
 }
-
 function resetBoxes() { if (LB_IDX < 0) return; LB_BOXES = FILTERED[LB_IDX].bx.map(x => [...x]); renderLbBoxes(); }
 
 function applyZoom() {
@@ -1467,7 +2008,10 @@ function renderLbBoxes() {
   }
   $('lbSvg').innerHTML = svgHtml;
   $('lbBoxList').innerHTML = LB_BOXES.length
-    ? LB_BOXES.map((b, i) => `<div class="flex justify-between items-center bg-slate-800 px-2.5 py-1.5 rounded-lg mono text-[11px]"><span>#${i + 1}: ${b[1].toFixed(3)}, ${b[2].toFixed(3)} (${(b[3]*100).toFixed(1)}%)</span><button onclick="LB_BOXES.splice(${i},1);renderLbBoxes()" class="text-rose-400 hover:text-rose-300 font-semibold">Del</button></div>`).join('')
+    ? LB_BOXES.map((b, i) => {
+        const pxW = Math.round(b[3] * 1920), pxH = Math.round(b[4] * 1080);
+        return `<div class="flex justify-between items-center bg-slate-800 px-2.5 py-1.5 rounded-lg mono text-[11px]"><span>#${i + 1}: ${pxW}×${pxH}px (${(b[3]*100).toFixed(1)}%)</span><button onclick="LB_BOXES.splice(${i},1);renderLbBoxes()" class="text-rose-400 hover:text-rose-300 font-semibold">Del</button></div>`;
+      }).join('')
     : '<p class="text-slate-500">Background (0 boxes)</p>';
   $('lbYolo').textContent = LB_BOXES.map(b => `0 ${b[1].toFixed(6)} ${b[2].toFixed(6)} ${b[3].toFixed(6)} ${b[4].toFixed(6)}`).join('\n') || '(empty background)';
 }
@@ -1628,6 +2172,7 @@ document.addEventListener('keydown', e => {
 
 $('chkAutoNext').checked = Boolean(PREFS.autoNext);
 $('chkSkipRev').checked = Boolean(PREFS.skipRev);
+setDensity(GRID_DENSITY);
 updateQBadge();
 applyLang();
 if (canCallDrive()) syncAll(true);
