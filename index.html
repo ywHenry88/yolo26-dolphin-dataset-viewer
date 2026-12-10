@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YOLO26 Chinese White Dolphin Dataset Portal — v3.4</title>
+  <title>YOLO26 Chinese White Dolphin Dataset Portal — v3.5</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,13 +37,13 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 data-i18n="appTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">YOLO26 Chinese White Dolphin Dataset</h1>
-            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v3.4</span>
+            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v3.5</span>
             <span id="statusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
               <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
               <span id="statusText">Not Connected</span>
             </span>
           </div>
-          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v3.4 · Direct Google Drive API v3 · Multi-Platform Boat, Drone &amp; Survey QA Portal</p>
+          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v3.5 · Direct Google Drive API v3 · Multi-Platform Boat, Drone &amp; Survey QA Portal</p>
         </div>
       </div>
 
@@ -512,8 +512,8 @@
             <span data-i18n="next" class="text-[10px] font-semibold">Next</span>
           </button>
 
-          <div id="lbStage" class="relative h-full max-h-full max-w-full aspect-video select-none overflow-hidden rounded-lg shadow-2xl">
-            <img id="lbImg" class="w-full h-full object-contain block transition-transform duration-150" draggable="false" />
+          <div id="lbStage" class="relative select-none overflow-hidden rounded-lg shadow-2xl" style="width:100%;height:100%;">
+            <img id="lbImg" class="w-full h-full block transition-transform duration-150" draggable="false" />
             <svg id="lbSvg" viewBox="0 0 1920 1080" class="absolute inset-0 w-full h-full pointer-events-none transition-transform duration-150"></svg>
           </div>
         </div>
@@ -679,7 +679,7 @@
   </div>
 
 <script>
-const VIEWER_VERSION = 'v3.4';
+const VIEWER_VERSION = 'v3.5';
 const DEFAULT_CLIENT_ID = '665069228764-ni5pq18dbqa1fqc84m66h9ou203qdpc1.apps.googleusercontent.com';
 const DEFAULT_FOLDER_ID = '1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu';
 let REVIEW_QUEUE_FILE_ID = '1VaIzX_vsQ9lwlOSFfZ4LrCyYrf7kD3d6';
@@ -705,6 +705,7 @@ let PLATFORM_FILTER = 'all';
 let LEDGER_PLATFORM = 'all';
 let GRID_DENSITY = Number(localStorage.getItem('yolo26_density') || '6');
 let LB_IDX = -1, LB_BOXES = [], SHOW_BOX = true, ZOOM_LVL = 1, ENHANCE = false;
+let LB_NAT_W = 1920, LB_NAT_H = 1080, LB_FULL_SIZE = 0;
 let DRAWING = false, DRAG_START = null, DRAG_CUR = null;
 let PAN_X = 0, PAN_Y = 0, PANNING = false, PAN_START = null;
 
@@ -2340,8 +2341,10 @@ async function openLb(idx) {
   $('lbMetaSplit').textContent = getSplitGroup(r);
   $('lbFile').textContent = r.f;
   $('lbPosCounter').textContent = `${idx + 1} / ${FILTERED.length}`;
-  $('lbRes').textContent = '1920×1080…';
+  LB_NAT_W = 1920; LB_NAT_H = 1080; LB_FULL_SIZE = 0;
+  $('lbRes').textContent = 'Loading…';
   $('lbImg').src = 'data:image/webp;base64,' + r.t;
+  fitLbStage();
   $('lbGdrive').href = `https://drive.google.com/drive/folders/${b.images || ''}`;
   $('lbFolderImg').href = `https://drive.google.com/drive/folders/${b.images || ''}`;
   $('lbFolderLbl').href = `https://drive.google.com/drive/folders/${b.labels || ''}`;
@@ -2358,10 +2361,11 @@ async function openLb(idx) {
 
   const full = await fetchFullGDriveImage(r);
   if (LB_IDX === idx && full) {
+    LB_FULL_SIZE = full.size || 0;
     $('lbImg').src = full.blobUrl;
-    $('lbRes').textContent = `1920×1080 (${Math.round(full.size / 1024)} KB)`;
     $('lbGdrive').href = full.driveUrl;
   } else if (LB_IDX === idx) {
+    LB_FULL_SIZE = 0;
     $('lbRes').textContent = 'Preview';
   }
 
@@ -2416,25 +2420,64 @@ function applyZoom() {
   $('lbStage').classList.toggle('pan-cursor', ZOOM_LVL > 1 && !DRAWING);
 }
 
+function fitLbStage() {
+  const wrap = $('stageWrap');
+  const stage = $('lbStage');
+  if (!wrap || !stage) return;
+  const pad = 24;
+  const availW = Math.max(100, wrap.clientWidth - pad);
+  const availH = Math.max(100, wrap.clientHeight - pad);
+  const natW = LB_NAT_W || 1920;
+  const natH = LB_NAT_H || 1080;
+  const scale = Math.min(availW / natW, availH / natH);
+  stage.style.width = Math.round(natW * scale) + 'px';
+  stage.style.height = Math.round(natH * scale) + 'px';
+  $('lbSvg').setAttribute('viewBox', `0 0 ${natW} ${natH}`);
+}
+
+$('lbImg').addEventListener('load', () => {
+  const img = $('lbImg');
+  if (!img.naturalWidth || !img.naturalHeight) return;
+  LB_NAT_W = img.naturalWidth;
+  LB_NAT_H = img.naturalHeight;
+  if (LB_FULL_SIZE > 0) {
+    $('lbRes').textContent = `${LB_NAT_W}×${LB_NAT_H} (${Math.round(LB_FULL_SIZE / 1024)} KB)`;
+  }
+  fitLbStage();
+  renderLbBoxes();
+});
+
+window.addEventListener('resize', () => {
+  if (LB_IDX >= 0) fitLbStage();
+});
+
 function renderLbBoxes() {
+  const natW = LB_NAT_W || 1920;
+  const natH = LB_NAT_H || 1080;
+  const k = Math.max(natW, natH) / 1920;
+  const fontSize = Math.max(11, Math.round(24 * k));
+  const swNorm = Math.max(1.5, +(4 * k).toFixed(2));
+  const swTiny = Math.max(2, +(5 * k).toFixed(2));
+  const dash = `${(10 * k).toFixed(1)} ${(6 * k).toFixed(1)}`;
+  $('lbSvg').setAttribute('viewBox', `0 0 ${natW} ${natH}`);
   let svgHtml = SHOW_BOX ? LB_BOXES.map((b, i) => {
-    const x = (b[1] - b[3] / 2) * 1920, y = (b[2] - b[4] / 2) * 1080, w = b[3] * 1920, h = b[4] * 1080;
+    const x = (b[1] - b[3] / 2) * natW, y = (b[2] - b[4] / 2) * natH, w = b[3] * natW, h = b[4] * natH;
     const isT = b[3] < 0.025;
     const col = isT ? '#f43f5e' : '#10b981';
     const lbl = isT ? `TINY #${i + 1} (${Math.round(w)}px)` : `Dolphin #${i + 1}`;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${col}" stroke-width="${isT ? 5 : 4}"/><text x="${x}" y="${Math.max(26, y - 8)}" fill="${col}" font-size="24" font-weight="bold">${lbl}</text>`;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${col}" stroke-width="${isT ? swTiny : swNorm}"/><text x="${x}" y="${Math.max(fontSize + 2, y - Math.round(8 * k))}" fill="${col}" font-size="${fontSize}" font-weight="bold">${lbl}</text>`;
   }).join('') : '';
   if (DRAG_START && DRAG_CUR) {
-    const x = Math.min(DRAG_START[0], DRAG_CUR[0]) * 1920;
-    const y = Math.min(DRAG_START[1], DRAG_CUR[1]) * 1080;
-    const w = Math.abs(DRAG_CUR[0] - DRAG_START[0]) * 1920;
-    const h = Math.abs(DRAG_CUR[1] - DRAG_START[1]) * 1080;
-    svgHtml += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="4" stroke-dasharray="10 6"/>`;
+    const x = Math.min(DRAG_START[0], DRAG_CUR[0]) * natW;
+    const y = Math.min(DRAG_START[1], DRAG_CUR[1]) * natH;
+    const w = Math.abs(DRAG_CUR[0] - DRAG_START[0]) * natW;
+    const h = Math.abs(DRAG_CUR[1] - DRAG_START[1]) * natH;
+    svgHtml += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="${swNorm}" stroke-dasharray="${dash}"/>`;
   }
   $('lbSvg').innerHTML = svgHtml;
   $('lbBoxList').innerHTML = LB_BOXES.length
     ? LB_BOXES.map((b, i) => {
-        const pxW = Math.round(b[3] * 1920), pxH = Math.round(b[4] * 1080);
+        const pxW = Math.round(b[3] * natW), pxH = Math.round(b[4] * natH);
         const isT = b[3] < 0.025;
         const tag = isT ? ' <span class="ml-1 px-1 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">TINY</span>' : '';
         return `<div class="flex justify-between items-center ${isT ? 'bg-rose-950/70 border border-rose-500/60' : 'bg-slate-800'} px-2.5 py-1.5 rounded-lg mono text-[11px]"><span>#${i + 1}: ${pxW}×${pxH}px (${(b[3]*100).toFixed(1)}%)${tag}</span><button onclick="LB_BOXES.splice(${i},1);renderLbBoxes()" class="text-rose-400 hover:text-rose-300 font-semibold">Del</button></div>`;
