@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YOLO26 Chinese White Dolphin Dataset Portal — v3.6</title>
+  <title>YOLO26 Chinese White Dolphin Dataset Portal — v3.7</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,13 +37,13 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 data-i18n="appTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">YOLO26 Chinese White Dolphin Dataset</h1>
-            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v3.6</span>
+            <span id="verBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-50 text-sky-700 border border-sky-200 shrink-0">v3.7</span>
             <span id="statusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
               <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
               <span id="statusText">Not Connected</span>
             </span>
           </div>
-          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v3.6 · Direct Google Drive API v3 · Multi-Platform Boat, Drone &amp; Survey QA Portal</p>
+          <p id="subTitle" class="text-[11px] text-slate-500 truncate">v3.7 · Direct Google Drive API v3 · Multi-Platform Boat, Drone &amp; Survey QA Portal</p>
         </div>
       </div>
 
@@ -689,7 +689,7 @@
   </div>
 
 <script>
-const VIEWER_VERSION = 'v3.6';
+const VIEWER_VERSION = 'v3.7';
 const DEFAULT_CLIENT_ID = '665069228764-ni5pq18dbqa1fqc84m66h9ou203qdpc1.apps.googleusercontent.com';
 const DEFAULT_FOLDER_ID = '1Z6qR8E640iP2hmg4NCSnxrw4RlxlKPEu';
 let REVIEW_QUEUE_FILE_ID = '1VaIzX_vsQ9lwlOSFfZ4LrCyYrf7kD3d6';
@@ -1481,7 +1481,7 @@ function computeDatasetStats() {
     nadir: 0, oblique: 0,
     app: 0, flg: 0,
     scales: { tiny: 0, small: 0, med: 0, large: 0 },
-    splitGroups: { boat: new Set(), drone: new Set() }
+    splitGroups: { boat: new Set(), drone: new Set(), survey: new Set() }
   };
   if (!DS) return s;
   DS.records.forEach(r => {
@@ -1501,6 +1501,12 @@ function computeDatasetStats() {
       if (isMulti) s.droneMulti++;
       if (vp === 'drone_oblique') s.oblique++; else s.nadir++;
       s.splitGroups.drone.add(getSplitGroup(r));
+    } else if (plat === 'survey') {
+      s.survey++;
+      if (isPos) s.surveyPos++;
+      s.surveyBoxes += bx.length;
+      if (isMulti) s.surveyMulti++;
+      s.splitGroups.survey.add(getSplitGroup(r));
     } else {
       s.boat++;
       if (isPos) s.boatPos++;
@@ -1574,8 +1580,9 @@ function renderLedger() {
   if (!DS) return;
   const perBatch = {};
   DS.records.forEach(r => {
-    if (!perBatch[r.b]) perBatch[r.b] = { app: 0, flg: 0, tot: 0 };
+    if (!perBatch[r.b]) perBatch[r.b] = { app: 0, flg: 0, tot: 0, plats: new Set() };
     perBatch[r.b].tot++;
+    perBatch[r.b].plats.add(getPlatform(r));
     const st = getReviewState(r);
     if (st.type === 'flagged') perBatch[r.b].flg++;
     else if (st.type === 'approved') perBatch[r.b].app++;
@@ -1583,7 +1590,8 @@ function renderLedger() {
   const q = ($('ledgerSearch')?.value || '').trim().toLowerCase();
   const list = [...DS.batches].reverse().filter(b => {
     const bp = getBatchPlatform(b);
-    if (LEDGER_PLATFORM !== 'all' && bp !== LEDGER_PLATFORM) return false;
+    const bPlats = perBatch[b.num] ? perBatch[b.num].plats : null;
+    if (LEDGER_PLATFORM !== 'all' && bp !== LEDGER_PLATFORM && !(bPlats && bPlats.has(LEDGER_PLATFORM))) return false;
     if (q) {
       const hay = `${b.id} ${b.date || ''} ${b.clips || ''} ${b.notes || ''} ${bp}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1602,9 +1610,11 @@ function renderLedger() {
     const bp = getBatchPlatform(b);
     const platPill = bp === 'survey'
       ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">🛩 SURVEY</span>`
-      : (bp === 'drone'
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">🚁 DRONE</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">🚤 BOAT</span>`);
+      : (bp === 'mixed'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">🔀 MIXED</span>`
+          : (bp === 'drone'
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">🚁 DRONE</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">🚤 BOAT</span>`));
     const tm = getBatchTiming(b);
     return `
     <tr class="hover:bg-slate-50">
@@ -1752,29 +1762,46 @@ function applyFilter() {
   if (!DS) return;
   const fb = $('fBatch').value, fc = $('fClass').value, fs = $('fScale') ? $('fScale').value : 'all', fr = $('fReview').value, q = $('fSearch').value.trim().toLowerCase();
   const sortMode = $('fSort').value || 'newest';
-  FILTERED = DS.records.filter(r => {
-    if (fb !== 'all' && String(r.b) !== fb) return false;
+  let cAll = 0, cBoat = 0, cDrone = 0, cNadir = 0, cOblique = 0, cSurvey = 0;
+  FILTERED = [];
+  for (const r of DS.records) {
+    if (fb !== 'all' && String(r.b) !== fb) continue;
     const plat = getPlatform(r);
     const vp = getViewpoint(r);
-    if (PLATFORM_FILTER === 'boat' && plat !== 'boat') return false;
-    if (PLATFORM_FILTER === 'drone' && plat !== 'drone') return false;
-    if (PLATFORM_FILTER === 'drone_nadir' && (plat !== 'drone' || vp !== 'drone_nadir')) return false;
-    if (PLATFORM_FILTER === 'drone_oblique' && (plat !== 'drone' || vp !== 'drone_oblique')) return false;
-    if (PLATFORM_FILTER === 'survey' && plat !== 'survey') return false;
-    if (fc === 'pos' && r.bx.length === 0) return false;
-    if (fc === 'bg' && r.bx.length > 0) return false;
-    if (fc === 'multi' && r.bx.length < 2) return false;
-    if (fs !== 'all' && !hasBoxScale(r, fs)) return false;
+    if (fc === 'pos' && r.bx.length === 0) continue;
+    if (fc === 'bg' && r.bx.length > 0) continue;
+    if (fc === 'multi' && r.bx.length < 2) continue;
+    if (fs !== 'all' && !hasBoxScale(r, fs)) continue;
     const st = getReviewState(r);
-    if (fr === 'pending' && st.type !== 'pending') return false;
-    if (fr === 'approved' && st.type !== 'approved') return false;
-    if (fr === 'flagged' && st.type !== 'flagged') return false;
+    if (fr === 'pending' && st.type !== 'pending') continue;
+    if (fr === 'approved' && st.type !== 'approved') continue;
+    if (fr === 'flagged' && st.type !== 'flagged') continue;
     if (q) {
       const hay = `${r.f} ${getSplitGroup(r)} ${getFullSourcePath(r)} ${plat} ${vp}`.toLowerCase();
-      if (!hay.includes(q)) return false;
+      if (!hay.includes(q)) continue;
     }
-    return true;
-  });
+    cAll++;
+    if (plat === 'drone') {
+      cDrone++;
+      if (vp === 'drone_oblique') cOblique++; else cNadir++;
+    } else if (plat === 'survey') {
+      cSurvey++;
+    } else {
+      cBoat++;
+    }
+    if (PLATFORM_FILTER === 'boat' && plat !== 'boat') continue;
+    if (PLATFORM_FILTER === 'drone' && plat !== 'drone') continue;
+    if (PLATFORM_FILTER === 'drone_nadir' && (plat !== 'drone' || vp !== 'drone_nadir')) continue;
+    if (PLATFORM_FILTER === 'drone_oblique' && (plat !== 'drone' || vp !== 'drone_oblique')) continue;
+    if (PLATFORM_FILTER === 'survey' && plat !== 'survey') continue;
+    FILTERED.push(r);
+  }
+  $('cntAll').textContent = cAll.toLocaleString();
+  $('cntBoat').textContent = cBoat.toLocaleString();
+  $('cntDrone').textContent = cDrone.toLocaleString();
+  $('cntNadir').textContent = cNadir.toLocaleString();
+  $('cntOblique').textContent = cOblique.toLocaleString();
+  if ($('cntSurvey')) $('cntSurvey').textContent = cSurvey.toLocaleString();
 
   if (sortMode === 'newest') FILTERED.reverse();
   else if (sortMode === 'boxes_desc') FILTERED.sort((a, b) => (b.bx.length - a.bx.length) || (b.b - a.b));
@@ -1917,6 +1944,7 @@ function exportPlatformManifest(target) {
       total_images: s.total,
       boat_images: s.boat,
       drone_images: s.drone,
+      survey_images: s.survey,
       drone_nadir: s.nadir,
       drone_oblique: s.oblique,
       positives: s.pos,
@@ -1924,7 +1952,7 @@ function exportPlatformManifest(target) {
       total_boxes: s.boxes,
       multi_dolphin_frames: s.multi,
       scale_distribution: s.scales,
-      unique_split_groups: { boat: s.splitGroups.boat.size, drone: s.splitGroups.drone.size }
+      unique_split_groups: { boat: s.splitGroups.boat.size, drone: s.splitGroups.drone.size, survey: s.splitGroups.survey.size }
     };
     downloadTextFile('yolo26_dataset_summary.json', JSON.stringify(summary, null, 2), 'application/json;charset=utf-8');
     return;
@@ -1949,6 +1977,7 @@ function renderAnalytics() {
     barRow('🚤 Boat / DSLR', s.boat, s.total, 'bg-sky-500') +
     barRow('🚁 Drone — Nadir (Top-Down)', s.nadir, s.total, 'bg-violet-600') +
     barRow('🚁 Drone — Oblique (Angled)', s.oblique, s.total, 'bg-fuchsia-500') +
+    barRow('🛩 Survey 90m (VTOL + M300)', s.survey, s.total, 'bg-teal-500') +
     barRow('🐬 Multi-Dolphin Pods (2+)', s.multi, s.pos || 1, 'bg-amber-500', 'of pos');
 
   const clickBar = (sc, inner) => `<div onclick="jumpScale('${sc}')" class="cursor-pointer rounded-lg p-1.5 -mx-1.5 hover:bg-slate-50 transition" title="Click to inspect ${sc} boxes in Explorer">${inner}</div>`;
@@ -1961,6 +1990,7 @@ function renderAnalytics() {
   $('anSplitSummary').innerHTML = `
     <div class="flex justify-between"><span>Boat split_groups:</span><span class="font-bold text-sky-700">${s.splitGroups.boat.size}</span></div>
     <div class="flex justify-between"><span>Drone split_groups:</span><span class="font-bold text-violet-700">${s.splitGroups.drone.size}</span></div>
+    <div class="flex justify-between"><span>Survey 90m split_groups:</span><span class="font-bold text-teal-700">${s.splitGroups.survey.size}</span></div>
     <div class="flex justify-between"><span>Avg boxes / positive:</span><span class="font-bold text-emerald-700">${s.pos ? (s.boxes / s.pos).toFixed(2) : '0.00'}</span></div>
     <div class="flex justify-between"><span>Single class map:</span><span class="font-bold text-slate-800">0: Dolphin</span></div>
   `;
@@ -1968,7 +1998,7 @@ function renderAnalytics() {
   const recent = [...DS.batches].reverse().slice(0, 12);
   $('anRecentGrid').innerHTML = recent.map(b => {
     const bp = getBatchPlatform(b);
-    const pill = bp === 'drone' ? 'bg-violet-100 text-violet-800' : 'bg-sky-100 text-sky-800';
+    const pill = bp === 'survey' ? 'bg-amber-100 text-amber-800' : (bp === 'mixed' ? 'bg-teal-100 text-teal-800' : (bp === 'drone' ? 'bg-violet-100 text-violet-800' : 'bg-sky-100 text-sky-800'));
     return `<div onclick="jumpBatch(${b.num})" class="p-3 rounded-xl border border-slate-200 hover:border-sky-300 cursor-pointer bg-slate-50/50 hover:bg-white transition space-y-1.5">
       <div class="flex items-center justify-between">
         <span class="font-bold mono text-slate-900">${b.id}</span>
